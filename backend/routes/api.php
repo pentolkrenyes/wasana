@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Admin\AdminBookingController;
+use App\Http\Controllers\Api\V1\Admin\AdminClientController;
+use App\Http\Controllers\Api\V1\Admin\AdminDashboardController;
+use App\Http\Controllers\Api\V1\Admin\AdminPackageController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CustomerBookingController;
 use App\Http\Controllers\Api\V1\GalleryController;
@@ -59,8 +62,20 @@ Route::prefix('v1')->group(function (): void {
         ->middleware(['auth:sanctum', 'role:admin'])
         ->group(function (): void {
             Route::get('/auth-check', [AuthController::class, 'adminAuthCheck']);
+            Route::get('/dashboard', [AdminDashboardController::class, 'index']);
+
             Route::get('/bookings', [AdminBookingController::class, 'index']);
             Route::get('/bookings/{id}', [AdminBookingController::class, 'show']);
             Route::patch('/bookings/{id}/status', [AdminBookingController::class, 'updateStatus']);
+
+            Route::get('/packages', [AdminPackageController::class, 'index']);
+            Route::post('/packages', [AdminPackageController::class, 'store']);
+            Route::get('/packages/{id}', [AdminPackageController::class, 'show']);
+            Route::put('/packages/{id}', [AdminPackageController::class, 'update']);
+            Route::patch('/packages/{id}', [AdminPackageController::class, 'update']);
+            Route::delete('/packages/{id}', [AdminPackageController::class, 'destroy']);
+
+            Route::get('/clients', [AdminClientController::class, 'index']);
+            Route::get('/clients/{id}', [AdminClientController::class, 'show']);
         });
 });
