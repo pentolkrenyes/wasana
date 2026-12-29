@@ -17,32 +17,57 @@ class AppConfig {
     defaultValue: '',
   );
 
-  static AppEnvironment get environment {
-    if (envName.toLowerCase() == 'production' ||
-        envName.toLowerCase() == 'prod') {
+  /// Timeout jaringan default aplikasi.
+  static const Duration connectTimeout = Duration(seconds: 15);
+  static const Duration receiveTimeout = Duration(seconds: 20);
+  static const Duration sendTimeout = Duration(seconds: 20);
+
+  static AppEnvironment get environment => parseEnvironment(envName);
+
+  static bool get isProduction => environment == AppEnvironment.production;
+
+  /// Mengonversi nama environment ke [AppEnvironment].
+  static AppEnvironment parseEnvironment(String value) {
+    final normalized = value.trim().toLowerCase();
+    if (normalized == 'production' || normalized == 'prod') {
       return AppEnvironment.production;
     }
     return AppEnvironment.development;
   }
 
-  static bool get isProduction => environment == AppEnvironment.production;
-
   /// Base URL REST API (`/api/v1`).
   ///
-  /// Untuk development lokal:
-  /// - Android Emulator mengarah ke `10.0.2.2:8000`
-  /// - iOS Simulator / desktop mengarah ke `127.0.0.1:8000`
-  /// - Perangkat fisik atau production wajib mengisi `--dart-define=API_BASE_URL=...`
-  static String get apiBaseUrl {
-    if (_definedApiBaseUrl.isNotEmpty) {
-      return _definedApiBaseUrl;
+  /// - Android Emulator: `http://10.0.2.2:8000/api/v1`
+  /// - iOS Simulator / desktop / web: `http://127.0.0.1:8000/api/v1`
+  /// - Perangkat fisik / production: wajib `--dart-define=API_BASE_URL=...`
+  static String get apiBaseUrl => resolveBaseUrl(
+    env: environment,
+    definedApiBaseUrl: _definedApiBaseUrl,
+    platform: defaultTargetPlatform,
+    isWeb: kIsWeb,
+  );
+
+  /// Resolver murni agar konfigurasi base URL mudah diuji secara unit test.
+  static String resolveBaseUrl({
+    required AppEnvironment env,
+    required String definedApiBaseUrl,
+    required TargetPlatform platform,
+    required bool isWeb,
+  }) {
+    final trimmed = definedApiBaseUrl.trim();
+    if (trimmed.isNotEmpty) {
+      return trimmed.endsWith('/')
+          ? trimmed.substring(0, trimmed.length - 1)
+          : trimmed;
     }
-    if (isProduction) {
+
+    if (env == AppEnvironment.production) {
       throw StateError(
         'API_BASE_URL wajib dikonfigurasi melalui --dart-define pada mode production.',
       );
     }
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+
+    if (!isWeb && platform == TargetPlatform.android) {
       return 'http://10.0.2.2:8000/api/v1';
     }
     return 'http://127.0.0.1:8000/api/v1';
