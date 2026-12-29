@@ -1,6 +1,6 @@
 # Panduan Persiapan Deployment & Operasional Production — WASANA Mobile
 
-> **Ruang lingkup dokumen:** Dokumen ini disiapkan pada **PHASE 11 (Security, Performance, & Production Readiness)** sebagai checklist teknis dan prosedur operasional menuju deployment server production (**PHASE 12**). Eksekusi deployment ke hosting/VPS aktual belum dijalankan pada PHASE 11.
+> **Ruang lingkup dokumen:** Dokumen ini berisi checklist teknis umum kesiapan server & database **PHASE 11**. Target hosting produksi yang ditetapkan pada **PHASE 12** adalah **AnymHost Laravel Hosting (Paket Competent, cPanel, MySQL, LiteSpeed Enterprise)** dengan endpoint target `https://api.wasana.web.id` — lihat panduan khusus di [anymhost-setup.md](anymhost-setup.md) dan runbook operasional di [anymhost-deployment.md](anymhost-deployment.md). (Rencana lama Supabase/Render dibatalkan sepenuhnya.)
 
 ---
 

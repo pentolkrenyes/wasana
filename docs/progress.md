@@ -4,8 +4,9 @@ Terakhir diperbarui: `2026-12-29` (`Asia/Jakarta`)
 
 ## Fase Aktif
 
-- **PHASE 11 — Security, Performance, dan Production Readiness** -> **DONE**
-- Siap menyimpan checkpoint Git PHASE 11 (bila diminta) lalu berlanjut ke **PHASE 12 — Deployment Backend**
+- **PHASE 12 — Deployment Backend Laravel ke AnymHost (`https://api.wasana.web.id`)** -> **IN PROGRESS (STAGE A — Preflight Audit Selesai)**
+- Target deployment: **AnymHost Laravel Hosting (Paket Competent, cPanel, MySQL, LiteSpeed Enterprise)** — rencana Supabase/Render dibatalkan.
+- Belum ada file yang diunggah ke server produksi; menunggu sesi verifikasi SSH/cPanel untuk **Stage B**.
 
 ## Status Seluruh Fase
 
@@ -23,7 +24,7 @@ Terakhir diperbarui: `2026-12-29` (`Asia/Jakarta`)
 | PHASE 9 | Flutter Admin Application | `done` | Dashboard 11 KPI real-time, Booking search/filter/status + dialog `409`, Package CRUD + reorder fasilitas + upload `<= 5 MB` + arsip aman, Klien read-only, Profil Admin, 56/56 Flutter tests + analyze + format + debug APK lulus (checkpoint `c2006e1`, tag `phase-9-complete`) |
 | PHASE 10 | Integrasi End-to-End dan Quality Assurance | `done` | Live E2E di perangkat Android fisik `2312FPCA6G` <-> Laravel (`:8010`) <-> MySQL `wasana_test` lulus Skenario A–E; 3 bug integrasi diperbaiki; 44/44 backend SQLite & MySQL + Pint + 58/58 Flutter test + analyze + debug APK lulus |
 | PHASE 11 | Security, Performance, dan Production Readiness | `done` | Hardening CORS (`CORS_ALLOWED_ORIGINS`), Sanctum expiration (`SANCTUM_TOKEN_EXPIRATION` menit), `LOG_DAILY_DAYS=30`, exception `APP_DEBUG=false`, anti path traversal upload/image, validasi HTTPS production Flutter, backup-restore MySQL terisolasi, benchmark lokal bebas N+1, 51/51 backend (SQLite & MySQL) + Pint + 58/58 Flutter test + analyze + debug APK lulus |
-| PHASE 12 | Deployment Backend | `pending` | — |
+| PHASE 12 | Deployment Backend | `in_progress` | **Stage A (Preflight Audit) selesai:** kompatibilitas PHP `^8.3`, 79 paket `composer.lock`, `.htaccess`, `BookingService` MySQL `GET_LOCK`, seeders, storage, & DNS `163.223.227.5` / HTTPS `200 OK` teraudit. Menunggu SSH/cPanel **Stage B** (`php -v`, `php -m`, upload limits, MySQL prod DB, Document Root keluar `public_html`, Force HTTPS Redirect) |
 | PHASE 13 | Android Build, Signing, dan Release Candidate | `pending` | — |
 | PHASE 14 | iOS Build dan App Store Preparation | `pending` | Terbatas pada Windows (butuh macOS/Xcode untuk build) |
 | PHASE 15 | Final Review, Handover, dan Definition of Done | `pending` | — |
@@ -118,7 +119,8 @@ Terakhir diperbarui: `2026-12-29` (`Asia/Jakarta`)
 - **Dokumentasi PHASE 11:**
   - Membuat [security-review.md](security-review.md), [performance-review.md](performance-review.md), [deployment.md](deployment.md), serta memperbarui [security.md](security.md) dan [progress.md](progress.md).
 
-## Langkah Berikutnya
+## Langkah Berikutnya (PHASE 12 — Stage B)
 
-1. Menunggu persetujuan checkpoint Git **PHASE 11** (`phase-11-complete`) bila diminta.
-2. Melanjutkan **PHASE 12 — Deployment Backend** (ketika target server/hosting & domain HTTPS siap).
+1. Verifikasi **SSH & PHP CLI** di server AnymHost (`Kisaki Client` / `163.223.227.3` atau `api.wasana.web.id`): `php -v` (`>= 8.3`), `php -m`, `which composer`, dan batas PHP Selector (`upload_max_filesize >= 8M`, `post_max_size >= 16M`, `memory_limit >= 128M`).
+2. Buat database & user MySQL production melalui cPanel, arahkan Document Root `api.wasana.web.id` keluar `public_html` (`.../backend/public`), serta aktifkan **Force HTTPS Redirect** pada `api.wasana.web.id`.
+3. Lanjutkan **Stage C** (deploy Laravel, `.env` server, `migrate --force`, seeder aman, `wasana:create-admin`) lalu **Stage D** (live production tests A–G).
