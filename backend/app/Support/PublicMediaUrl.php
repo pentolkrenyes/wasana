@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class PublicMediaUrl
@@ -19,7 +20,7 @@ class PublicMediaUrl
      * Resolve a stored public path or external URL into a client-consumable HTTP(S) URL.
      * Placeholder markers return null so mobile clients render dedicated placeholder UI.
      */
-    public static function resolve(?string $path): ?string
+    public static function resolve(?string $path, ?Request $request = null): ?string
     {
         if ($path === null) {
             return null;
@@ -39,6 +40,28 @@ class PublicMediaUrl
             $normalizedPath = substr($normalizedPath, strlen('storage/'));
         }
 
-        return Storage::disk('public')->url($normalizedPath);
+        $resolvedUrl = Storage::disk('public')->url($normalizedPath);
+        $activeRequest = $request ?? (app()->bound('request') ? request() : null);
+
+        if ($activeRequest instanceof Request && self::shouldMatchRequestOrigin($resolvedUrl)) {
+            $parsedUrl = parse_url($resolvedUrl);
+            $storagePath = is_array($parsedUrl) && isset($parsedUrl['path'])
+                ? $parsedUrl['path']
+                : '/storage/'.ltrim($normalizedPath, '/');
+            $origin = $activeRequest->getSchemeAndHttpHost();
+
+            if ($origin !== '') {
+                return $origin.$storagePath;
+            }
+        }
+
+        return $resolvedUrl;
+    }
+
+    private static function shouldMatchRequestOrigin(string $resolvedUrl): bool
+    {
+        $host = parse_url($resolvedUrl, PHP_URL_HOST);
+
+        return in_array($host, [null, '', 'localhost', '127.0.0.1'], true);
     }
 }

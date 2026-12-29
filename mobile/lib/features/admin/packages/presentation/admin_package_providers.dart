@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/app_providers.dart';
 import '../../../../shared/models/package_model.dart';
+import '../../../auth/presentation/auth_session_provider.dart';
 import '../../dashboard/presentation/admin_dashboard_providers.dart';
 import '../data/admin_package_remote_data_source.dart';
 import '../data/admin_package_repository.dart';
@@ -75,7 +76,20 @@ class AdminPackagesNotifier extends AsyncNotifier<AdminPackagesState> {
   bool? _activeFilter;
 
   @override
-  Future<AdminPackagesState> build() => _fetchFirstPage();
+  Future<AdminPackagesState> build() async {
+    final authStatus = ref.watch(authSessionProvider.select((s) => s.status));
+    ref.watch(authSessionProvider.select((s) => s.user?.id));
+    _search = '';
+    _activeFilter = null;
+    if (authStatus == AuthStatus.unauthenticated) {
+      return const AdminPackagesState(
+        items: <PackageModel>[],
+        currentPage: 1,
+        hasMore: false,
+      );
+    }
+    return _fetchFirstPage();
+  }
 
   Future<AdminPackagesState> _fetchFirstPage({int page = 1}) async {
     final result = await ref

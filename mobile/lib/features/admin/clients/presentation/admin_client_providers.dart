@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/app_providers.dart';
 import '../../../../shared/models/admin_client_model.dart';
+import '../../../auth/presentation/auth_session_provider.dart';
 import '../data/admin_client_remote_data_source.dart';
 import '../data/admin_client_repository.dart';
 
@@ -75,7 +76,21 @@ class AdminClientsNotifier extends AsyncNotifier<AdminClientsState> {
   String? _dateTo;
 
   @override
-  Future<AdminClientsState> build() => _fetchFirstPage();
+  Future<AdminClientsState> build() async {
+    final authStatus = ref.watch(authSessionProvider.select((s) => s.status));
+    ref.watch(authSessionProvider.select((s) => s.user?.id));
+    _search = '';
+    _dateFrom = null;
+    _dateTo = null;
+    if (authStatus == AuthStatus.unauthenticated) {
+      return const AdminClientsState(
+        items: <AdminClientModel>[],
+        currentPage: 1,
+        hasMore: false,
+      );
+    }
+    return _fetchFirstPage();
+  }
 
   Future<AdminClientsState> _fetchFirstPage({int page = 1}) async {
     final result = await ref

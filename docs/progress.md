@@ -4,8 +4,8 @@ Terakhir diperbarui: `2026-12-29` (`Asia/Jakarta`)
 
 ## Fase Aktif
 
-- **PHASE 9 — Flutter Admin Application** -> **DONE**
-- Siap menyimpan checkpoint Git PHASE 9 (bila diminta) lalu berlanjut ke **PHASE 10 — Integrasi End-to-End dan Quality Assurance**
+- **PHASE 10 — Integrasi End-to-End dan Quality Assurance** -> **DONE**
+- Siap menyimpan checkpoint Git PHASE 10 (bila diminta) lalu berlanjut ke **PHASE 11 — Security, Performance, dan Production Readiness**
 
 ## Status Seluruh Fase
 
@@ -20,8 +20,8 @@ Terakhir diperbarui: `2026-12-29` (`Asia/Jakarta`)
 | PHASE 6 | Backend Admin API dan Business Rules | `done` | Dashboard agregasi DB, CRUD & arsip paket + upload gambar 5MB, manajemen klien read-only (checkpoint `366f01f`, tag `phase-6-complete`) |
 | PHASE 7 | Flutter Foundation dan Design System | `done` | Design tokens, dual theme Customer/Admin, 16 reusable widgets, Splash, GoRouter + guard (checkpoint `ea27885`, tag `phase-7-complete`) |
 | PHASE 8 | Flutter Customer Application | `done` | Autentikasi Sanctum, Beranda/Paket/Galeri API, Booking form + summary + UUID idempotency + `409`, Booking Saya + detail timeline, Edit Profil/Password, WhatsApp deep link, 35 Flutter tests + analyze + debug APK lulus (checkpoint `b23ad9c`, tag `phase-8-complete`) |
-| PHASE 9 | Flutter Admin Application | `done` | Dashboard 11 KPI real-time, Booking search/filter/status + dialog `409`, Package CRUD + reorder fasilitas + upload `<= 5 MB` + arsip aman, Klien read-only, Profil Admin, 56/56 Flutter tests + analyze + format + debug APK lulus |
-| PHASE 10 | Integrasi End-to-End dan Quality Assurance | `pending` | — |
+| PHASE 9 | Flutter Admin Application | `done` | Dashboard 11 KPI real-time, Booking search/filter/status + dialog `409`, Package CRUD + reorder fasilitas + upload `<= 5 MB` + arsip aman, Klien read-only, Profil Admin, 56/56 Flutter tests + analyze + format + debug APK lulus (checkpoint `c2006e1`, tag `phase-9-complete`) |
+| PHASE 10 | Integrasi End-to-End dan Quality Assurance | `done` | Live E2E di perangkat Android fisik `2312FPCA6G` <-> Laravel (`:8010`) <-> MySQL `wasana_test` lulus Skenario A–E; 3 bug integrasi diperbaiki; 44/44 backend SQLite & MySQL + Pint + 58/58 Flutter test + analyze + debug APK lulus |
 | PHASE 11 | Security, Performance, dan Production Readiness | `pending` | — |
 | PHASE 12 | Deployment Backend | `pending` | — |
 | PHASE 13 | Android Build, Signing, dan Release Candidate | `pending` | — |
@@ -70,23 +70,38 @@ Terakhir diperbarui: `2026-12-29` (`Asia/Jakarta`)
   - Menambahkan [admin_dashboard_and_auth_test.dart](../mobile/test/features/admin/admin_dashboard_and_auth_test.dart), [admin_bookings_test.dart](../mobile/test/features/admin/admin_bookings_test.dart), [admin_packages_test.dart](../mobile/test/features/admin/admin_packages_test.dart), dan [admin_clients_and_profile_test.dart](../mobile/test/features/admin/admin_clients_and_profile_test.dart), serta memperbarui [widget_test.dart](../mobile/test/widget_test.dart) dan [auth_repository_and_screens_test.dart](../mobile/test/features/auth/auth_repository_and_screens_test.dart).
   - Membuat [mobile-admin.md](mobile-admin.md), [mobile-admin-bookings.md](mobile-admin-bookings.md), [mobile-admin-packages.md](mobile-admin-packages.md), [mobile-admin-clients.md](mobile-admin-clients.md), serta memperbarui [mobile-navigation.md](mobile-navigation.md), [mobile-architecture.md](mobile-architecture.md), [testing.md](testing.md), dan [development.md](development.md).
 
-## Pengujian dan Hasil yang Dijalankan (PHASE 9)
+## Perubahan Utama (PHASE 10)
+
+- **Perbaikan Bug Integrasi & Regression Tests:**
+  - Menambahkan `android:usesCleartextTraffic="true"` khusus pada manifest `debug` ([debug/AndroidManifest.xml](../mobile/android/app/src/debug/AndroidManifest.xml)) dan `profile` ([profile/AndroidManifest.xml](../mobile/android/app/src/profile/AndroidManifest.xml)) tanpa membuka cleartext pada `release`.
+  - Memperbaiki resolusi URL media dinamis terhadap origin request lokal/emulator di [PublicMediaUrl.php](../backend/app/Support/PublicMediaUrl.php) serta meneruskan `$request` di [PackageResource.php](../backend/app/Http/Resources/PackageResource.php), [AdminPackageResource.php](../backend/app/Http/Resources/AdminPackageResource.php), [GalleryResource.php](../backend/app/Http/Resources/GalleryResource.php), dan [PublicSettingResource.php](../backend/app/Http/Resources/PublicSettingResource.php), ditambah regression test di [PublicApiTest.php](../backend/tests/Feature/PublicApiTest.php).
+  - Memperbaiki invalidasi cache lintas-sesi pada [booking_providers.dart](../mobile/lib/features/customer/bookings/presentation/booking_providers.dart), [public_content_providers.dart](../mobile/lib/features/customer/home/presentation/public_content_providers.dart), [admin_dashboard_providers.dart](../mobile/lib/features/admin/dashboard/presentation/admin_dashboard_providers.dart), [admin_booking_providers.dart](../mobile/lib/features/admin/bookings/presentation/admin_booking_providers.dart), [admin_package_providers.dart](../mobile/lib/features/admin/packages/presentation/admin_package_providers.dart), dan [admin_client_providers.dart](../mobile/lib/features/admin/clients/presentation/admin_client_providers.dart), ditambah regression test di [booking_flow_and_history_test.dart](../mobile/test/features/customer/booking_flow_and_history_test.dart).
+- **Live End-to-End Android Integration Suite:**
+  - Menambahkan `integration_test` SDK di [pubspec.yaml](../mobile/pubspec.yaml) dan menulis [app_e2e_test.dart](../mobile/integration_test/app_e2e_test.dart) yang memverifikasi langsung Skenario A–E, upload foto multipart, konflik tanggal `409`, pembatasan akses `403`/`404`, dan pemulihan/pencabutan token `401` pada perangkat Android fisik `2312FPCA6G`.
+- **Dokumentasi QA & Laporan Pengujian:**
+  - Memperbarui [testing.md](testing.md), [development.md](development.md), dan [progress.md](progress.md).
+
+## Pengujian dan Hasil yang Dijalankan (PHASE 10)
 
 | Pemeriksaan | Hasil | Detail |
 |---|---|---|
-| `dart format .` | **Lulus** | `Formatted 118 files (0 changed) in 2.09 seconds.` (exit code `0`) |
-| `flutter analyze` | **Lulus** | `No issues found! (ran in 4.4s)` (exit code `0`) |
-| `flutter test` | **Lulus** | **56/56 tests passed** (`00:50 +56: All tests passed!`, durasi `1m5s`, exit code `0`) — mencakup seluruh unit, repository, provider, widget, Customer App, & Admin App |
-| `flutter build apk --debug` | **Lulus** | `Running Gradle task 'assembleDebug'... 283.3s` -> `mobile/build/app/outputs/flutter-apk/app-debug.apk` (`204.424.613` bytes, exit code `0`) |
-| Integritas Backend (`git status --short backend/`) | **Bersih** | Tidak ada file backend PHASE 1–6 yang berubah |
-| `flutter devices` | **Info** | Terdeteksi Windows desktop, Chrome, dan Edge (belum ada perangkat/emulator Android aktif; verifikasi live end-to-end dijadwalkan pada PHASE 10) |
+| Laravel Pint (`php vendor/bin/pint --test`) | **Lulus** | `result: passed` (exit code `0`) |
+| Backend Feature & Unit Tests (SQLite `:memory:`) | **Lulus** | `44` tests, `459` assertions, `38576ms`, exit code `0` |
+| Backend Feature & Unit Tests (MySQL `wasana_test`) | **Lulus** | `44` tests, `459` assertions, `13109ms`, exit code `0` |
+| `dart format lib test integration_test` | **Lulus** | `119` files checked (exit code `0`) |
+| `flutter analyze` | **Lulus** | `No issues found! (ran in 19.5s)` (exit code `0`) |
+| `flutter test` | **Lulus** | **58/58 tests passed** (`01:04 +58: All tests passed!`, `1m27s`, exit code `0`) |
+| Live Android E2E (`integration_test/app_e2e_test.dart`) | **Lulus** | Perangkat `2312FPCA6G` (`qsvobutg4xwomjrk`) <-> Laravel `:8010` <-> MySQL `wasana_test`: `02:02 +1: All tests passed!` (`4m30s`, exit code `0`) |
+| `flutter build apk --debug` | **Lulus** | `Running Gradle task 'assembleDebug'... 187.5s` -> `mobile/build/app/outputs/flutter-apk/app-debug.apk` (`208.337.828` bytes, exit code `0`) |
+| Database Development (`wasana`) | **Utuh** | Tidak disentuh (`users=0`, `bookings=0`, `packages=3`); seluruh E2E & test MySQL dijalankan pada `wasana_test` |
 
-## Blocker dan Keputusan yang Menunggu
+## Blocker dan Batasan yang Masih Berlaku
 
-1. **Build iOS (PHASE 14):** Terbatas pada Windows 11 (memerlukan macOS/Xcode).
-2. **Perangkat/Emulator Android Fisik:** Belum ada target Android yang tersambung/berjalan pada host saat verifikasi PHASE 9; seluruh pengujian API admin dan navigasi diuji via adapter HTTP mock, sedangkan pengujian live terintegrasi server Laravel dilakukan pada PHASE 10.
+1. **Build & Pengujian iOS (PHASE 14):** Terbatas pada Windows 11 (memerlukan macOS/Xcode).
+2. **Android Emulator Lokal (`Medium_Phone_API_37.0`):** Gagal online via ADB (`adb offline`), sehingga pengujian Android langsung dijalankan pada **perangkat fisik `2312FPCA6G` (Android 16)**.
+3. **Verifikasi Picker Galeri OS & Aplikasi Eksternal:** Pengiriman multipart diuji live ke Laravel dengan `_FakePickedXFile`; ketuk galeri OS Android manual, aplikasi WhatsApp pihak ketiga eksternal, serta uji toggle jaringan offline fisik di UI belum diotomasi.
 
 ## Langkah Berikutnya
 
-1. Menunggu instruksi checkpoint Git **PHASE 9** (`phase-9-complete`) bila diminta.
-2. Melanjutkan **PHASE 10 — Integrasi End-to-End dan Quality Assurance** (pengujian Skenario A–E pada server backend & target Android).
+1. Menunggu persetujuan checkpoint Git **PHASE 10** (`phase-10-complete`) bila diminta.
+2. Melanjutkan **PHASE 11 — Security, Performance, dan Production Readiness**.

@@ -25,7 +25,7 @@ class AdminPackageResource extends JsonResource
             'price' => (int) $this->price,
             'crew_count' => (int) $this->crew_count,
             'image' => $this->image,
-            'image_url' => PublicMediaUrl::resolve($this->image),
+            'image_url' => PublicMediaUrl::resolve($this->image, $request),
             'is_placeholder_image' => $this->image === null || PublicMediaUrl::isPlaceholder($this->image),
             'is_active' => (bool) $this->is_active,
             'bookings_count' => $this->whenCounted('bookings', fn (): int => (int) $this->bookings_count),

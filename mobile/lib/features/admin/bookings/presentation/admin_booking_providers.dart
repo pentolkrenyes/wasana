@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/app_providers.dart';
 import '../../../../shared/models/booking_model.dart';
 import '../../../../shared/models/booking_status.dart';
+import '../../../auth/presentation/auth_session_provider.dart';
 import '../../dashboard/presentation/admin_dashboard_providers.dart';
 import '../data/admin_booking_remote_data_source.dart';
 import '../data/admin_booking_repository.dart';
@@ -87,7 +88,22 @@ class AdminBookingsNotifier extends AsyncNotifier<AdminBookingsState> {
   String? _dateTo;
 
   @override
-  Future<AdminBookingsState> build() => _fetchFirstPage();
+  Future<AdminBookingsState> build() async {
+    final authStatus = ref.watch(authSessionProvider.select((s) => s.status));
+    ref.watch(authSessionProvider.select((s) => s.user?.id));
+    _search = '';
+    _status = null;
+    _dateFrom = null;
+    _dateTo = null;
+    if (authStatus == AuthStatus.unauthenticated) {
+      return const AdminBookingsState(
+        items: <BookingModel>[],
+        currentPage: 1,
+        hasMore: false,
+      );
+    }
+    return _fetchFirstPage();
+  }
 
   Future<AdminBookingsState> _fetchFirstPage({int page = 1}) async {
     final result = await ref

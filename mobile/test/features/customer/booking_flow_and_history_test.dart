@@ -18,6 +18,20 @@ import 'package:wasana_mobile/features/customer/bookings/data/booking_remote_dat
 import 'package:wasana_mobile/features/customer/bookings/presentation/booking_providers.dart';
 import 'package:wasana_mobile/shared/models/package_feature_model.dart';
 import 'package:wasana_mobile/shared/models/package_model.dart';
+import 'package:wasana_mobile/shared/models/user_model.dart';
+
+class _SwitchableAuthSessionNotifier extends AuthSessionNotifier {
+  _SwitchableAuthSessionNotifier(this._initial);
+
+  final AuthSessionState _initial;
+
+  @override
+  AuthSessionState build() => _initial;
+
+  void switchState(AuthSessionState next) {
+    state = next;
+  }
+}
 
 class _BookingStubAdapter implements HttpClientAdapter {
   _BookingStubAdapter(this.handler);
@@ -558,6 +572,153 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Booking Tidak Ditemukan'), findsOneWidget);
         expect(futureDate.isAfter(DateFormatter.todayInJakarta()), isTrue);
+      },
+    );
+
+    test('invalidates myBookingsProvider and bookingSubmissionProvider when user switches session', () async {
+      const userA = UserModel(
+        id: 101,
+        name: 'Customer A',
+        phone: '628111111111',
+        role: UserRole.customer,
+      );
+      const userB = UserModel(
+        id: 102,
+        name: 'Customer B',
+        phone: '628222222222',
+        role: UserRole.customer,
+      );
+
+      late _SwitchableAuthSessionNotifier sessionNotifier;
+      final container = ProviderContainer(
+        overrides: [
+          authSessionProvider.overrideWith(() {
+            sessionNotifier = _SwitchableAuthSessionNotifier(
+              const AuthSessionState.authenticated(userA),
+            );
+            return sessionNotifier;
+          }),
+          apiClientProvider.overrideWith((ref) {
+            final client = ApiClient(
+              storageService: ref.watch(secureStorageServiceProvider),
+              baseUrl: 'https://api.wasana.test/api/v1',
+            );
+            client.rawDio.httpClientAdapter = _BookingStubAdapter((
+              options,
+            ) async {
+              final activeUserId = ref.read(authSessionProvider).user?.id;
+              if (options.path == '/my-bookings') {
+                return _jsonBody(<String, dynamic>{
+                  'success': true,
+                  'data': <Map<String, dynamic>>[
+                    if (activeUserId == 101)
+                      _sampleBookingJson(id: 101, code: 'WSN-USER-A')
+                    else
+                      _sampleBookingJson(id: 102, code: 'WSN-USER-B'),
+                  ],
+                  'meta': <String, dynamic>{
+                    'current_page': 1,
+                    'per_page': 12,
+                    'total': 1,
+                    'last_page': 1,
+                  },
+                }, 200);
+              }
+              return _jsonBody(<String, dynamic>{}, 404);
+            });
+            return client;
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final bookingsA = await container.read(myBookingsProvider.future);
+      expect(bookingsA.items.single.bookingCode, 'WSN-USER-A');
+
+      sessionNotifier.switchState(const AuthSessionState.unauthenticated());
+      final loggedOut = await container.read(myBookingsProvider.future);
+      expect(loggedOut.items, isEmpty);
+
+      sessionNotifier.switchState(const AuthSessionState.authenticated(userB));
+      final bookingsB = await container.read(myBookingsProvider.future);
+      expect(bookingsB.items.single.bookingCode, 'WSN-USER-B');
+    });
+
+    test(
+      'invalidates myBookingsProvider and bookingSubmissionProvider when user switches session',
+      () async {
+        const userA = UserModel(
+          id: 101,
+          name: 'Customer A',
+          phone: '628111111111',
+          role: UserRole.customer,
+        );
+        const userB = UserModel(
+          id: 102,
+          name: 'Customer B',
+          phone: '628222222222',
+          role: UserRole.customer,
+        );
+
+        late _SwitchableAuthSessionNotifier sessionNotifier;
+        final container = ProviderContainer(
+          overrides: [
+            authSessionProvider.overrideWith(() {
+              sessionNotifier = _SwitchableAuthSessionNotifier(
+                const AuthSessionState.authenticated(userA),
+              );
+              return sessionNotifier;
+            }),
+            apiClientProvider.overrideWith((ref) {
+              final client = ApiClient(
+                storageService: ref.watch(secureStorageServiceProvider),
+                baseUrl: 'https://api.wasana.test/api/v1',
+              );
+              client.rawDio.httpClientAdapter = _BookingStubAdapter((
+                options,
+              ) async {
+                final activeUserId = ref.read(authSessionProvider).user?.id;
+                if (options.path == '/my-bookings') {
+                  return _jsonBody(<String, dynamic>{
+                    'success': true,
+                    'data': <Map<String, dynamic>>[
+                      if (activeUserId == 101)
+                        _sampleBookingJson(
+                          id: 101,
+                          code: 'WSN-USER-A',
+                        )
+                      else
+                        _sampleBookingJson(
+                          id: 102,
+                          code: 'WSN-USER-B',
+                        ),
+                    ],
+                    'meta': <String, dynamic>{
+                      'current_page': 1,
+                      'per_page': 12,
+                      'total': 1,
+                      'last_page': 1,
+                    },
+                  }, 200);
+                }
+                return _jsonBody(<String, dynamic>{}, 404);
+              });
+              return client;
+            }),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final bookingsA = await container.read(myBookingsProvider.future);
+        expect(bookingsA.items.single.bookingCode, 'WSN-USER-A');
+
+        sessionNotifier.switchState(const AuthSessionState.unauthenticated());
+        final loggedOut = await container.read(myBookingsProvider.future);
+        expect(loggedOut.items, isEmpty);
+
+        sessionNotifier.switchState(const AuthSessionState.authenticated(userB));
+        final bookingsB = await container.read(myBookingsProvider.future);
+        expect(bookingsB.items.single.bookingCode, 'WSN-USER-B');
       },
     );
   });

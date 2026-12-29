@@ -4,6 +4,7 @@ import '../../../../app/app_providers.dart';
 import '../../../../shared/models/app_settings_model.dart';
 import '../../../../shared/models/gallery_item_model.dart';
 import '../../../../shared/models/package_model.dart';
+import '../../../auth/presentation/auth_session_provider.dart';
 import '../data/public_content_remote_data_source.dart';
 import '../data/public_content_repository.dart';
 
@@ -28,6 +29,7 @@ final publicSettingsProvider = FutureProvider<AppSettingsModel>((ref) {
 class HomeContentNotifier extends AsyncNotifier<HomeContentData> {
   @override
   Future<HomeContentData> build() {
+    ref.watch(authSessionProvider.select((s) => s.user?.id));
     return ref.watch(publicContentRepositoryProvider).fetchHomeContent();
   }
 
@@ -49,6 +51,7 @@ final homeContentProvider =
 class PackagesNotifier extends AsyncNotifier<List<PackageModel>> {
   @override
   Future<List<PackageModel>> build() {
+    ref.watch(authSessionProvider.select((s) => s.user?.id));
     return ref.watch(publicContentRepositoryProvider).fetchPackages();
   }
 

@@ -131,6 +131,14 @@ class PublicApiTest extends TestCase
         $this->assertIsString($imageUrl);
         $this->assertStringEndsWith('/storage/packages/custom.jpg', $imageUrl);
 
+        // Regression test: media URL resolves to active emulator/LAN request host when APP_URL is localhost
+        $emulatorDetail = $this->getJson("http://10.0.2.2:8010/api/v1/packages/{$package->id}");
+        $emulatorDetail->assertStatus(200);
+        $this->assertSame(
+            'http://10.0.2.2:8010/storage/packages/custom.jpg',
+            $emulatorDetail->json('data.image_url'),
+        );
+
         $features = $detail->json('data.features');
         $this->assertSame(
             ['Fitur Pertama', 'Fitur Kedua', 'Fitur Ketiga'],

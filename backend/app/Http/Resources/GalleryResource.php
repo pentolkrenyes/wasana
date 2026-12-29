@@ -24,7 +24,7 @@ class GalleryResource extends JsonResource
             'title' => $this->title,
             'description' => $this->description,
             'category' => $this->category,
-            'image_url' => PublicMediaUrl::resolve($this->image),
+            'image_url' => PublicMediaUrl::resolve($this->image, $request),
             'is_placeholder' => $isPlaceholder,
             'placeholder_note' => $isPlaceholder
                 ? 'Gambar placeholder: dokumentasi acara resmi WASANA belum diunggah.'

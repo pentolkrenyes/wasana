@@ -5,6 +5,7 @@ import '../../../../core/network/api_exceptions.dart';
 import '../../../../core/utils/uuid_generator.dart';
 import '../../../../shared/models/booking_model.dart';
 import '../../../../shared/models/booking_status.dart';
+import '../../../auth/presentation/auth_session_provider.dart';
 import '../data/booking_remote_data_source.dart';
 import '../data/booking_repository.dart';
 
@@ -72,7 +73,10 @@ class BookingSubmissionState {
 
 class BookingSubmissionNotifier extends Notifier<BookingSubmissionState> {
   @override
-  BookingSubmissionState build() => const BookingSubmissionState();
+  BookingSubmissionState build() {
+    ref.watch(authSessionProvider.select((s) => s.user?.id));
+    return const BookingSubmissionState();
+  }
 
   /// Menyiapkan draft booking untuk ringkasan.
   ///
@@ -214,7 +218,20 @@ class MyBookingsNotifier extends AsyncNotifier<MyBookingsState> {
   BookingStatus? _activeStatus;
 
   @override
-  Future<MyBookingsState> build() => _loadPage(page: 1, status: null);
+  Future<MyBookingsState> build() async {
+    final authStatus = ref.watch(authSessionProvider.select((s) => s.status));
+    ref.watch(authSessionProvider.select((s) => s.user?.id));
+    if (authStatus == AuthStatus.unauthenticated) {
+      _activeStatus = null;
+      return const MyBookingsState(
+        items: <BookingModel>[],
+        currentPage: 1,
+        hasMore: false,
+      );
+    }
+    _activeStatus = null;
+    return _loadPage(page: 1, status: null);
+  }
 
   Future<MyBookingsState> _loadPage({
     required int page,

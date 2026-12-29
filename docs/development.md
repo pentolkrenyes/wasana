@@ -43,6 +43,7 @@ Dokumen ini merangkum konfigurasi teknologi aktual, versi dependency terinstal, 
   - `material_ui: ^1.1.0` (`1.14.0` terpasang dari template Flutter 3.50.4)
   - `cupertino_icons: ^1.0.8` (`1.0.9`)
 - **Dev & Testing:**
+  - `integration_test` (Flutter SDK)
   - `flutter_lints: ^6.0.0`
   - `mocktail: ^1.0.5`
 
@@ -139,6 +140,7 @@ Perintah harian pengembangan Flutter dari direktori `mobile/`:
 ## 5. Catatan Build Android & Troubleshooting
 
 - Build debug APK (`flutter build apk --debug`) telah diverifikasi berhasil setelah pemasangan komponen Android SDK yang dibutuhkan (`compileSdkVersion = 36`, `ndkVersion = "28.2.13676358"`), menghasilkan output `mobile/build/app/outputs/flutter-apk/app-debug.apk`.
+- Build `debug` dan `profile` mengizinkan cleartext HTTP khusus pengembangan lokal melalui `mobile/android/app/src/{debug,profile}/AndroidManifest.xml`, sedangkan `main/AndroidManifest.xml` (`release`) tetap menegakkan default HTTPS.
 - Jika pada mesin developer lain muncul error `Android sdkmanager did not install NDK 28.2.13676358` akibat `cmdline-tools 24.0.0` memecah tanda `;` pada `sdkmanager.bat`, pasang komponen secara langsung melalui `android.exe` (menggunakan `/` bukan `;`) atau Android Studio SDK Manager:
   ```powershell
   & "$env:LOCALAPPDATA\Android\sdk\cmdline-tools\latest\bin\android.exe" --sdk="$env:LOCALAPPDATA\Android\sdk" sdk install ndk/28.2.13676358 cmake/3.22.1 platforms/android-36

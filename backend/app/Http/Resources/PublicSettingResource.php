@@ -45,7 +45,7 @@ class PublicSettingResource extends JsonResource
             'business_name' => $this->cleanValue($settings['business_name'] ?? null),
             'tagline' => $this->cleanValue($settings['tagline'] ?? null),
             'description' => $this->cleanValue($settings['description'] ?? null),
-            'logo_url' => PublicMediaUrl::resolve($logoRaw),
+            'logo_url' => PublicMediaUrl::resolve($logoRaw, $request),
             'is_logo_placeholder' => $logoRaw === null || PublicMediaUrl::isPlaceholder($logoRaw),
             'whatsapp_display' => $this->cleanValue($settings['whatsapp_display'] ?? null),
             'whatsapp_number' => $whatsappNumber,

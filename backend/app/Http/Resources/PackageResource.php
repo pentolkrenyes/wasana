@@ -24,7 +24,7 @@ class PackageResource extends JsonResource
             'description' => $this->description,
             'price' => (int) $this->price,
             'crew_count' => (int) $this->crew_count,
-            'image_url' => PublicMediaUrl::resolve($this->image),
+            'image_url' => PublicMediaUrl::resolve($this->image, $request),
             'is_placeholder_image' => $this->image === null || PublicMediaUrl::isPlaceholder($this->image),
             'features' => PackageFeatureResource::collection($this->whenLoaded('features')),
         ];
