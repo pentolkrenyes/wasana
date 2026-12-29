@@ -132,6 +132,6 @@ Konfigurasi API base URL tersedia di `lib/core/config/app_config.dart` melalui `
 2. **PHASE 3:** Laravel Sanctum, register customer, login identifier, logout/revoke, profile & password update, role guard, rate limit, `docs/api.md`.
 3. **PHASE 4:** Public API (`settings`, `packages`, `gallery`).
 4. **PHASE 5:** Booking Engine (kode `WSN-YYYYMMDD-XXXXXX`, snapshot harga/fasilitas, validasi tanggal `Asia/Jakarta` & normalisasi WA, header `Idempotency-Key`, isolasi akun `404`, penguncian double booking 3 lapis; lihat [booking-workflow.md](booking-workflow.md)).
-5. **PHASE 6:** Admin API (dashboard summary, search/filter/pagination booking, transisi status, row lock konflik tanggal `409`, paket CRUD, data klien).
+5. **PHASE 6:** Admin API & Business Rules (dashboard statistik real-time `Asia/Jakarta`, CRUD paket + validasi upload gambar 5MB + arsip aman, manajemen klien read-only tanpa field sensitif).
 6. **PHASE 7–9:** Flutter Foundation (Dio interceptor, Secure Storage, GoRouter role redirect, shared UI) -> Customer App (13 layar) -> Admin App (12 layar).
 7. **PHASE 10–15:** E2E Skenario A–E, QA, Security/Performance review, Deployment HTTPS, Android APK/AAB signing, iOS prep (macOS), Final Handover.

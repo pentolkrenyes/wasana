@@ -471,6 +471,121 @@ Mengubah status booking sesuai aturan transisi `BookingStatus`, mencatat `bookin
 
 ---
 
+### 3.8 Admin Dashboard API (`auth:sanctum`, `role:admin`)
+
+#### `GET /api/v1/admin/dashboard`
+Mengambil ringkasan statistik agregat langsung dari database, breakdown status booking, 5 booking terbaru, dan 5 acara mendatang (`status = confirmed` dan `event_date >= hari ini` zona `Asia/Jakarta`).
+
+> Endpoint ini tidak menampilkan total pendapatan/keuangan karena MVP belum memiliki tabel pembayaran, serta tidak menyertakan informasi sensitif (`password`, `remember_token`, `internal_note`).
+
+**Response `200 OK`:**
+```json
+{
+  "success": true,
+  "message": "Ringkasan dashboard admin berhasil diambil",
+  "data": {
+    "statistics": {
+      "total_clients": 12,
+      "total_bookings": 18,
+      "active_bookings": 16,
+      "pending_bookings": 4,
+      "contacted_bookings": 3,
+      "negotiation_bookings": 2,
+      "waiting_confirmation_bookings": 1,
+      "confirmed_bookings": 4,
+      "completed_bookings": 2,
+      "cancelled_bookings": 2,
+      "upcoming_events": 4,
+      "active_packages": 3
+    },
+    "status_summary": [
+      { "status": "pending", "label": "Menunggu Diproses", "count": 4 }
+    ],
+    "recent_bookings": [
+      {
+        "id": 18,
+        "booking_code": "WSN-20261229-K9M4P2",
+        "bride_name": "Aulia",
+        "groom_name": "Bima",
+        "couple_name": "Aulia & Bima",
+        "event_date": "2027-06-20",
+        "package_name_snapshot": "Paket Paramita",
+        "package_price_snapshot": 2500000,
+        "status": "pending",
+        "status_label": "Menunggu Diproses",
+        "created_at": "2026-12-29T12:15:00+07:00"
+      }
+    ],
+    "upcoming_events": [
+      {
+        "id": 15,
+        "booking_code": "WSN-20261225-X8R2N1",
+        "bride_name": "Nadia",
+        "groom_name": "Rizky",
+        "couple_name": "Nadia & Rizky",
+        "event_date": "2027-01-15",
+        "event_time": "09:00",
+        "venue": "Pendopo Agung",
+        "package_name_snapshot": "Paket Maheswara",
+        "status": "confirmed",
+        "status_label": "Dikonfirmasi"
+      }
+    ]
+  },
+  "meta": null
+}
+```
+
+---
+
+### 3.9 Admin Package Management API (`auth:sanctum`, `role:admin`)
+
+#### `GET /api/v1/admin/packages`
+Menampilkan semua paket non-arsip (termasuk paket nonaktif `is_active = false`) dengan pagination dan eager-loaded `features`.
+
+**Query Parameters:** `search` (nama/slug/deskripsi), `is_active` (`true`/`false`/`1`/`0`), `page`, `per_page` (`1..50`, default `15`).
+
+#### `POST /api/v1/admin/packages`
+Membuat paket baru beserta daftar fasilitas dan optional upload gambar (`multipart/form-data` atau string path).
+
+**Aturan Field & Upload:**
+- `name`: wajib, string (2–150 karakter). Slug dibuat otomatis dan dijamin unik (`slug-2`, dst.).
+- `description`: wajib, string (5–3000 karakter).
+- `price`: wajib, **integer** Rupiah positif (`>= 1`; float/string non-digit/boolean ditolak `422`).
+- `crew_count`: wajib, **integer** positif (`>= 1`).
+- `is_active`: opsional boolean (default `true`).
+- `features`: wajib array minimal 1 string fasilitas (diurutkan sebagai `sort_order` 1..N).
+- `image`: opsional file gambar (`JPEG`, `PNG`, `WebP`, validasi MIME type, maksimal `5 MB` / `5120 KB`, disimpan pada disk `public/packages`) atau string path/null.
+
+#### `GET /api/v1/admin/packages/{id}`
+Menampilkan detail paket admin (`is_active`, `bookings_count`, dan `features` terurut).
+
+#### `PUT / PATCH /api/v1/admin/packages/{id}`
+Memperbarui paket dan/atau fasilitasnya di dalam database transaction.
+- Untuk update dengan file multipart di Flutter/Dio, gunakan `POST` dengan field `_method=PATCH` (atau `PUT`) agar PHP memproses `UploadedFile` dengan benar.
+- Jika gambar baru diupload, gambar lama di disk `public` hanya dihapus **setelah** file baru tersimpan dan transaksi database commit berhasil.
+- Perubahan harga atau fasilitas tidak mengubah snapshot paket pada booking yang sudah dibuat sebelumnya.
+
+#### `DELETE /api/v1/admin/packages/{id}`
+Menonaktifkan (`is_active = false`) dan mengarsipkan paket dengan `SoftDeletes` (tidak pernah `forceDelete`) agar paket tidak lagi tampil di Public API namun seluruh relasi dan snapshot booking lama tetap aman.
+
+---
+
+### 3.10 Admin Client Management API (`auth:sanctum`, `role:admin`, Read-Only)
+
+#### `GET /api/v1/admin/clients`
+Menampilkan daftar pengguna dengan `role = customer` saja (akun `admin` tidak pernah disertakan), terurut terbaru, dengan `total_bookings`, `latest_booking`, dan `latest_booking_at`.
+
+**Query Parameters:**
+- `search`: mencari nama, nomor WhatsApp, atau email.
+- `date_from` / `date_to` (atau `registered_from` / `registered_to`): rentang tanggal registrasi (`Y-m-d`).
+- `page`, `per_page` (`1..50`, default `15`).
+
+#### `GET /api/v1/admin/clients/{id}`
+Menampilkan identitas customer, `total_bookings`, `status_summary` (breakdown seluruh 7 status), `latest_booking`, dan daftar riwayat `bookings`. Mengembalikan `404` bila ID tidak ditemukan atau milik akun `admin`. Tidak pernah mengekspos `password`, `remember_token`, atau token akses.
+
+---
+
 ### 3.5 Public API (Tanpa Autentikasi)
 
 Seluruh endpoint di bawah dapat diakses oleh aplikasi mobile tanpa token login.

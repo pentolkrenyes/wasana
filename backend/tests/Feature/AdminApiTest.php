@@ -442,6 +442,18 @@ class AdminApiTest extends TestCase
             ->assertJsonPath('meta.total', 1)
             ->assertJsonPath('data.0.id', $customer2->id);
 
+        $today = now('Asia/Jakarta')->toDateString();
+        $this->asToken($adminToken)
+            ->getJson("/api/v1/admin/clients?date_from={$today}&date_to={$today}")
+            ->assertStatus(200)
+            ->assertJsonPath('meta.total', 3);
+
+        $future = now('Asia/Jakarta')->addDays(5)->toDateString();
+        $this->asToken($adminToken)
+            ->getJson("/api/v1/admin/clients?date_from={$future}")
+            ->assertStatus(200)
+            ->assertJsonPath('meta.total', 0);
+
         // Admin cannot be opened as a client
         $this->asToken($adminToken)
             ->getJson("/api/v1/admin/clients/{$admin->id}")
@@ -469,17 +481,19 @@ class AdminApiTest extends TestCase
         $this->assertStringNotContainsString('password', $detailResp->getContent());
         $this->assertStringNotContainsString('tokens', $detailResp->getContent());
 
-        // Verify constant query count on paginated admin packages & clients (no N+1)
+        // Verify constant query count on paginated admin packages & clients (2 Sanctum auth + 3 query max, no N+1)
+        User::factory()->count(8)->create();
+
         DB::flushQueryLog();
         DB::enableQueryLog();
         $this->asToken($adminToken)->getJson('/api/v1/admin/clients')->assertStatus(200);
         $clientQueries = count(DB::getQueryLog());
-        $this->assertLessThanOrEqual(4, $clientQueries);
+        $this->assertLessThanOrEqual(5, $clientQueries);
 
         DB::flushQueryLog();
         $this->asToken($adminToken)->getJson('/api/v1/admin/packages')->assertStatus(200);
         $packageQueries = count(DB::getQueryLog());
-        $this->assertLessThanOrEqual(4, $packageQueries);
+        $this->assertLessThanOrEqual(5, $packageQueries);
         DB::disableQueryLog();
 
         $this->assertSame(UserRole::Customer, $customer3->fresh()->role);
