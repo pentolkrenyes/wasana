@@ -1,5 +1,7 @@
 <?php
 
+use App\Exceptions\BookingConflictException;
+use App\Exceptions\InvalidBookingTransitionException;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Support\ApiResponse;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -39,6 +41,18 @@ return Application::configure(basePath: dirname(__DIR__))
                     'Data yang dikirim belum valid',
                     $e->status,
                     $e->errors(),
+                );
+            }
+
+            if ($e instanceof BookingConflictException) {
+                return ApiResponse::error($e->getMessage(), 409, null, $e->errorCode);
+            }
+
+            if ($e instanceof InvalidBookingTransitionException) {
+                return ApiResponse::error(
+                    $e->getMessage(),
+                    422,
+                    $e->errors !== [] ? $e->errors : null,
                 );
             }
 

@@ -19,6 +19,8 @@ Dokumen ini mencatat kontrol keamanan yang telah diterapkan pada backend WASANA 
 | **Penanganan Error Production** | Saat `APP_DEBUG=false`, seluruh exception pada `api/*` dikembalikan sebagai JSON standar tanpa stack trace | [bootstrap/app.php](../backend/bootstrap/app.php) |
 | **Keamanan Credential Repo** | `.env`, signing key, dan secret diabaikan oleh `.gitignore`; tidak ada password admin default | [.gitignore](../.gitignore), [AdminSeeder.php](../backend/database/seeders/AdminSeeder.php) |
 | **Integritas SQL & Histori** | Query melalui Eloquent ORM/query binding; relasi `bookings` dan `booking_status_logs` memakai `RESTRICT ON DELETE` | [create_bookings_table.php](../backend/database/migrations/2026_12_29_000003_create_bookings_table.php) |
+| **Proteksi Booking & Isolasi Customer** | `StoreBookingRequest` melarang manipulasi `booking_code`, `status`, `price`, `user_id`, `internal_note`; `GET /my-bookings/{id}` mengembalikan `404` untuk booking milik akun lain; `CustomerBookingResource` menyembunyikan `internal_note` | [StoreBookingRequest.php](../backend/app/Http/Requests/Api/V1/Booking/StoreBookingRequest.php), [CustomerBookingResource.php](../backend/app/Http/Resources/CustomerBookingResource.php) |
+| **Anti Double Booking & Idempotency** | `BookingService` menggunakan `DB::transaction()`, MySQL `GET_LOCK`, ordered `lockForUpdate()`, constraint unik `confirmed_event_date`, serta SHA-256 `idempotency_hash` | [BookingService.php](../backend/app/Services/BookingService.php) |
 
 ---
 

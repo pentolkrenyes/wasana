@@ -124,6 +124,7 @@ flutter test
 - [docs/development.md](docs/development.md) — Panduan setup lokal, konfigurasi, dan technical plan
 - [docs/database.md](docs/database.md) — Desain database, ERD, relasi, dan aturan snapshot
 - [docs/api.md](docs/api.md) — Kontrak REST API `/api/v1`
+- [docs/booking-workflow.md](docs/booking-workflow.md) — Alur booking, idempotency, transisi status, dan penguncian double booking
 - [docs/authentication.md](docs/authentication.md) — Arsitektur Laravel Sanctum, token lifecycle, dan role guard
 - [docs/security.md](docs/security.md) — Kontrol keamanan backend
 - [docs/progress.md](docs/progress.md) — Status progres fase implementasi

@@ -50,6 +50,7 @@ erDiagram
         bigint id PK
         string booking_code UK
         string idempotency_key "nullable"
+        string idempotency_hash "nullable"
         bigint user_id FK
         bigint package_id FK
         string bride_name
@@ -66,6 +67,7 @@ erDiagram
         bigint package_price_snapshot "unsigned integer rupiah"
         json package_features_snapshot
         string status
+        date confirmed_event_date UK "nullable"
         timestamps created_updated
     }
 
@@ -145,6 +147,7 @@ Index gabungan: `(package_id, sort_order)`.
 | `id` | `BIGINT UNSIGNED` | PK, Auto Increment | ID booking |
 | `booking_code` | `VARCHAR(32)` | Unique, Not Null | Kode booking unik berprefiks `WSN` |
 | `idempotency_key` | `VARCHAR(64)` | Nullable | Pencegahan duplikasi submit per user |
+| `idempotency_hash` | `VARCHAR(64)` | Nullable | Hash SHA-256 payload untuk validasi replay vs konflik |
 | `user_id` | `BIGINT UNSIGNED` | FK -> `users.id` (`RESTRICT ON DELETE`) | Pembuat booking (customer) |
 | `package_id` | `BIGINT UNSIGNED` | FK -> `packages.id` (`RESTRICT ON DELETE`) | Referensi paket saat booking dibuat |
 | `bride_name` | `VARCHAR(255)` | Not Null | Nama calon pengantin wanita |
@@ -161,6 +164,7 @@ Index gabungan: `(package_id, sort_order)`.
 | `package_price_snapshot` | `BIGINT UNSIGNED` | Not Null | Salinan harga paket saat booking dibuat (integer Rupiah) |
 | `package_features_snapshot` | `JSON` | Not Null | Salinan daftar fasilitas paket saat booking dibuat |
 | `status` | `VARCHAR(32)` | Index, Default `pending` | `pending`, `contacted`, `negotiation`, `waiting_confirmation`, `confirmed`, `completed`, `cancelled` |
+| `confirmed_event_date` | `DATE` | Unique, Nullable | Terisi `event_date` hanya saat `status = confirmed` untuk mencegah double booking di level DB |
 | `created_at`, `updated_at` | `TIMESTAMP` | Nullable | Timestamp |
 
 Index & constraint tambahan:

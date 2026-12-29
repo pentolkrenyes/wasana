@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\AdminBookingController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CustomerBookingController;
 use App\Http\Controllers\Api\V1\GalleryController;
 use App\Http\Controllers\Api\V1\PackageController;
 use App\Http\Controllers\Api\V1\ProfileController;
@@ -45,10 +47,20 @@ Route::prefix('v1')->group(function (): void {
             ->middleware('throttle:change-password');
     });
 
+    // Customer booking endpoints
+    Route::middleware(['auth:sanctum', 'role:customer'])->group(function (): void {
+        Route::post('/bookings', [CustomerBookingController::class, 'store']);
+        Route::get('/my-bookings', [CustomerBookingController::class, 'index']);
+        Route::get('/my-bookings/{id}', [CustomerBookingController::class, 'show']);
+    });
+
     // Admin-only endpoints
     Route::prefix('admin')
         ->middleware(['auth:sanctum', 'role:admin'])
         ->group(function (): void {
             Route::get('/auth-check', [AuthController::class, 'adminAuthCheck']);
+            Route::get('/bookings', [AdminBookingController::class, 'index']);
+            Route::get('/bookings/{id}', [AdminBookingController::class, 'show']);
+            Route::patch('/bookings/{id}/status', [AdminBookingController::class, 'updateStatus']);
         });
 });
