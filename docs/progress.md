@@ -4,9 +4,8 @@ Terakhir diperbarui: `2026-12-29` (`Asia/Jakarta`)
 
 ## Fase Aktif
 
-- **PHASE 1 — Bootstrap Repository dan Project Setup** -> **DONE**
-- **PHASE 2 — Database Schema, Model, Seeder, dan Relasi** -> **DONE**
-- Siap berlanjut ke **PHASE 3 — Backend Authentication dan Role Authorization**
+- **PHASE 3 — Backend Authentication dan Role Authorization** -> **DONE**
+- Siap berlanjut ke **PHASE 4 — Backend Public API: Settings, Packages, dan Gallery**
 
 ## Status Seluruh Fase
 
@@ -14,9 +13,9 @@ Terakhir diperbarui: `2026-12-29` (`Asia/Jakarta`)
 |---|---|---|---|
 | PHASE 0 | Discovery, Audit Repository, dan Technical Plan | `done` | Audit repo, tool, Laragon/MySQL, dan technical plan selesai |
 | PHASE 1 | Bootstrap Repository dan Project Setup | `done` | Seluruh acceptance criteria & build debug APK Android lulus |
-| PHASE 2 | Database Schema, Model, Seeder, dan Relasi | `done` | Schema MySQL, relasi Eloquent, seeder paket/setting/galeri, command admin aman, & test database lulus |
-| PHASE 3 | Backend Authentication dan Role Authorization | `pending` | Berikutnya |
-| PHASE 4 | Backend Public API: Settings, Packages, dan Gallery | `pending` | — |
+| PHASE 2 | Database Schema, Model, Seeder, dan Relasi | `done` | Schema MySQL, relasi Eloquent, seeder, command admin aman, & test database lulus (checkpoint Git `758a3c9`) |
+| PHASE 3 | Backend Authentication dan Role Authorization | `done` | Laravel Sanctum (`v4.5.0`), register/login/logout/profile/password, role middleware, rate limiting, 28 test (SQLite & MySQL) lulus |
+| PHASE 4 | Backend Public API: Settings, Packages, dan Gallery | `pending` | Berikutnya |
 | PHASE 5 | Backend Booking Engine | `pending` | — |
 | PHASE 6 | Backend Admin API dan Business Rules | `pending` | — |
 | PHASE 7 | Flutter Foundation dan Design System | `pending` | — |
@@ -29,67 +28,42 @@ Terakhir diperbarui: `2026-12-29` (`Asia/Jakarta`)
 | PHASE 14 | iOS Build dan App Store Preparation | `pending` | Terbatas pada Windows (butuh macOS/Xcode untuk build) |
 | PHASE 15 | Final Review, Handover, dan Definition of Done | `pending` | — |
 
-## Perubahan Utama
+## Perubahan Utama (PHASE 3)
 
-### PHASE 1 (Selesai)
-- Root repository: [.gitignore](../.gitignore), [README.md](../README.md).
-- Backend Laravel (`laravel/laravel v13.11.0`, `laravel/framework v13.49.0`): [.env.example](../backend/.env.example), `backend/.env` (ter-ignore Git), [config/app.php](../backend/config/app.php) (`Asia/Jakarta`), [bootstrap/app.php](../backend/bootstrap/app.php), [routes/api.php](../backend/routes/api.php) (`GET /api/v1/health`), [HealthCheckTest.php](../backend/tests/Feature/HealthCheckTest.php).
-- Mobile Flutter (`wasana_mobile`, `android` & `ios`): [pubspec.yaml](../mobile/pubspec.yaml) (`flutter_riverpod`, `dio`, `go_router`, `flutter_secure_storage`, `intl`, `url_launcher`, `mocktail`), `lib/core`, `lib/app`, `lib/shared`, `lib/features`, [widget_test.dart](../mobile/test/widget_test.dart), `AndroidManifest.xml`, `Info.plist`.
-
-### PHASE 2 (Selesai)
-- **Enum & Helper:**
-  - [UserRole.php](../backend/app/Enums/UserRole.php) (`admin`, `customer`).
-  - [BookingStatus.php](../backend/app/Enums/BookingStatus.php) (`pending`, `contacted`, `negotiation`, `waiting_confirmation`, `confirmed`, `completed`, `cancelled`, aturan transisi & terminal status).
-  - [PhoneNormalizer.php](../backend/app/Support/PhoneNormalizer.php) (normalisasi & validasi nomor WhatsApp `628...`).
-- **Migrations:**
-  - Pembaruan [create_users_table.php](../backend/database/migrations/0001_01_01_000000_create_users_table.php) (`phone` unique, `email` nullable unique, `role` indexed).
-  - [create_packages_table.php](../backend/database/migrations/2026_12_29_000001_create_packages_table.php) (`price` integer Rupiah, `crew_count`, `is_active`, `softDeletes`).
-  - [create_package_features_table.php](../backend/database/migrations/2026_12_29_000002_create_package_features_table.php) (`sort_order`, index `(package_id, sort_order)`).
-  - [create_bookings_table.php](../backend/database/migrations/2026_12_29_000003_create_bookings_table.php) (`booking_code` unique, `idempotency_key`, snapshot paket & fasilitas JSON, `internal_note`, FK `RESTRICT ON DELETE`, index jadwal/status).
-  - [create_booking_status_logs_table.php](../backend/database/migrations/2026_12_29_000004_create_booking_status_logs_table.php) (FK `booking_id` `RESTRICT ON DELETE`, `changed_by` `NULL ON DELETE`).
-  - [create_galleries_table.php](../backend/database/migrations/2026_12_29_000005_create_galleries_table.php) & [create_app_settings_table.php](../backend/database/migrations/2026_12_29_000006_create_app_settings_table.php).
-- **Models & Factories:**
-  - [User.php](../backend/app/Models/User.php), [Package.php](../backend/app/Models/Package.php), [PackageFeature.php](../backend/app/Models/PackageFeature.php), [Booking.php](../backend/app/Models/Booking.php) (`buildPackageSnapshot`, relasi `package()->withTrashed()`), [BookingStatusLog.php](../backend/app/Models/BookingStatusLog.php), [Gallery.php](../backend/app/Models/Gallery.php), [AppSetting.php](../backend/app/Models/AppSetting.php).
-  - Factories: `UserFactory`, `PackageFactory`, `PackageFeatureFactory`, `BookingFactory`, `GalleryFactory`.
-- **Seeders & Command Admin Aman:**
-  - [config/wasana.php](../backend/config/wasana.php), [PackageSeeder.php](../backend/database/seeders/PackageSeeder.php) (Paket Aruna, Maheswara, Paramita sesuai spesifikasi), [AppSettingSeeder.php](../backend/database/seeders/AppSettingSeeder.php), [GallerySeeder.php](../backend/database/seeders/GallerySeeder.php) (placeholder berlabel jelas), [AdminSeeder.php](../backend/database/seeders/AdminSeeder.php) (skip aman bila tanpa env password), [DatabaseSeeder.php](../backend/database/seeders/DatabaseSeeder.php).
-  - [CreateAdminCommand.php](../backend/app/Console/Commands/CreateAdminCommand.php) (`php artisan wasana:create-admin`).
+- **Git Checkpoint:** Menyimpan commit `758a3c9` (`chore: checkpoint phase 0-2 setup and database schema`) sebelum memulai PHASE 3.
+- **Sanctum & Migrasi Inkremental:**
+  - Memasang `laravel/sanctum v4.5.0` dan mempublish [sanctum.php](../backend/config/sanctum.php) (`expiration` default `43200` menit / 30 hari).
+  - Menjalankan migrasi inkremental `2026_12_29_104715_create_personal_access_tokens_table` pada MySQL `wasana` tanpa `migrate:fresh`.
+  - Menambahkan trait `HasApiTokens` pada [User.php](../backend/app/Models/User.php).
+- **Auth, Profile, & Role Guard:**
+  - [ApiResponse.php](../backend/app/Support/ApiResponse.php) & pembaruan [PhoneNormalizer.php](../backend/app/Support/PhoneNormalizer.php).
+  - [UserResource.php](../backend/app/Http/Resources/UserResource.php) (tanpa field sensitif `password` / `remember_token`).
+  - [AuthService.php](../backend/app/Services/AuthService.php) (registrasi memaksa role `customer`, login email/nomor WA ternormalisasi, pencabutan token saat logout & ganti password).
+  - Form Requests: [RegisterRequest.php](../backend/app/Http/Requests/Api/V1/Auth/RegisterRequest.php), [LoginRequest.php](../backend/app/Http/Requests/Api/V1/Auth/LoginRequest.php), [UpdateProfileRequest.php](../backend/app/Http/Requests/Api/V1/Auth/UpdateProfileRequest.php), [ChangePasswordRequest.php](../backend/app/Http/Requests/Api/V1/Auth/ChangePasswordRequest.php) (menolak input `role` dengan `prohibited`).
+  - Middleware: [EnsureUserHasRole.php](../backend/app/Http/Middleware/EnsureUserHasRole.php) (`role` alias pada [bootstrap/app.php](../backend/bootstrap/app.php) beserta JSON exception formatting).
+  - Controllers & Routes: [AuthController.php](../backend/app/Http/Controllers/Api/V1/AuthController.php), [ProfileController.php](../backend/app/Http/Controllers/Api/V1/ProfileController.php), [routes/api.php](../backend/routes/api.php) (`register`, `login`, `logout`, `logout-all`, `profile`, `change-password`, `profile/password`, `admin/auth-check`).
+  - Rate Limiters: `login`, `register`, dan `change-password` pada [AppServiceProvider.php](../backend/app/Providers/AppServiceProvider.php).
 - **Tests & Dokumentasi:**
-  - [PhoneNormalizerTest.php](../backend/tests/Unit/PhoneNormalizerTest.php) & [DatabaseSchemaTest.php](../backend/tests/Feature/DatabaseSchemaTest.php).
-  - [database.md](database.md) berisi ERD, data dictionary, aturan integritas/snapshot, dan panduan seeder/command admin.
+  - [AuthAndRoleTest.php](../backend/tests/Feature/AuthAndRoleTest.php) mencakup 16 skenario wajib registrasi, login, logout, profile, role guard, ganti password, anti privilege escalation, dan rate limiting.
+  - Membuat [api.md](api.md), [authentication.md](authentication.md), dan [security.md](security.md).
 
-## Pengujian dan Hasil yang Dijalankan
+## Pengujian dan Hasil yang Dijalankan (PHASE 3)
 
-### Verifikasi Akhir PHASE 1
 | Pemeriksaan | Hasil | Detail |
 |---|---|---|
-| `flutter doctor -v` | Lulus (Android & Web) | Flutter `3.50.4`, Dart `3.14.4`, Android toolchain SDK `36.0.0`, Java `25.0.4`, licenses accepted, Chrome |
-| `flutter analyze --suppress-analytics` | Lulus | `No issues found!` (`83.7s`) |
-| `flutter test --suppress-analytics` | Lulus | `1/1 All tests passed!` |
-| `flutter build apk --debug --suppress-analytics` | Lulus | `assembleDebug` (`66.1s`), menghasilkan `mobile/build/app/outputs/flutter-apk/app-debug.apk` (`169.434.342` bytes) |
-| `adb devices -l` / `flutter devices` | Tidak ada device Android | Tidak ada perangkat fisik/emulator aktif terpasang saat verifikasi; emulator `Medium_Phone_API_37.0` tersedia |
-
-### Verifikasi PHASE 2
-| Pemeriksaan | Hasil | Detail |
-|---|---|---|
-| `php artisan migrate:fresh --seed --force` (MySQL `wasana`) | Lulus | 9 migrasi & 4 seeder berjalan tanpa error; `AdminSeeder` skip aman tanpa env password |
-| `php artisan db:seed --force` (uji idempotensi ke-2) | Lulus | Tidak ada duplikasi data pada `packages` (3), `package_features` (32), `app_settings` (7), `galleries` (3) |
-| `./vendor/bin/pint --test` | Lulus | `passed` |
-| `php artisan test` (SQLite `:memory:`) | Lulus | `12 passed, 68 assertions` |
-| `php artisan test` (MySQL `wasana_test`) | Lulus | `12 passed, 68 assertions` (termasuk verifikasi FK MySQL `QueryException` & snapshot) |
+| `php artisan migrate --force` (MySQL `wasana`) | **Lulus** | `2026_12_29_104715_create_personal_access_tokens_table` (`238.48ms`) |
+| `php artisan route:list --path=api` | **Lulus** | 10 route `/api/v1/*` terdaftar sesuai kontrak |
+| `./vendor/bin/pint` & `./vendor/bin/pint --test` | **Lulus** | `passed` |
+| `php artisan test` (SQLite `:memory:`) | **Lulus** | `28 passed, 176 assertions` (`10.95s`) |
+| `php artisan test` (MySQL `wasana_test`) | **Lulus** | `28 passed, 176 assertions` (`15.02s`) |
 
 ## Blocker dan Keputusan yang Menunggu
 
-1. **Build iOS (PHASE 14):**
-   - Environment Windows 11 tidak memiliki macOS/Xcode/CocoaPods; source code iOS tetap disiapkan, build/signing di macOS.
-2. **Aset resmi & akun media sosial WASANA:**
-   - Galeri menggunakan `[Placeholder]` dan `app_settings` untuk `instagram` / `tiktok` masih kosong sampai aset/handle resmi diberikan pemilik proyek.
-3. **Pengujian langsung pada perangkat Android fisik/emulator:**
-   - Tidak ada perangkat Android yang terpasang saat verifikasi PHASE 1 (`adb devices` kosong); APK debug berhasil dibuild dan siap diuji pada perangkat/emulator saat terhubung.
+1. **Build iOS (PHASE 14):** Masih terbatas pada Windows 11 (memerlukan macOS/Xcode untuk kompilasi iOS).
+2. **Aset & akun medsos resmi WASANA:** Galeri menggunakan `[Placeholder]` dan `instagram`/`tiktok` di `app_settings` menunggu data resmi pemilik proyek.
 
 ## Langkah Berikutnya
 
-1. Melanjutkan **PHASE 3 — Backend Authentication dan Role Authorization**:
-   - Instalasi & konfigurasi Laravel Sanctum.
-   - Endpoint `/api/v1/register`, `/api/v1/login`, `/api/v1/logout`, `/api/v1/profile`, `/api/v1/profile/password`.
-   - Middleware/policy role (`admin` & `customer`), rate limiting, dan feature tests otorisasi lengkap.
+1. Melanjutkan **PHASE 4 — Backend Public API: Settings, Packages, dan Gallery**:
+   - Endpoint publik `GET /api/v1/settings`, `GET /api/v1/packages`, `GET /api/v1/packages/{id}`, dan `GET /api/v1/gallery`.
+   - API Resources konsisten, penyembunyian paket nonaktif, urutan fasilitas, dan feature tests publik.
