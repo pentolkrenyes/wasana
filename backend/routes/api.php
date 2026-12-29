@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\GalleryController;
+use App\Http\Controllers\Api\V1\PackageController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\PublicSettingController;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Route;
@@ -16,11 +19,19 @@ Route::prefix('v1')->group(function (): void {
         ], 'WASANA API berjalan normal');
     });
 
+    // Public endpoints
+    Route::get('/settings', [PublicSettingController::class, 'index']);
+    Route::get('/packages', [PackageController::class, 'index']);
+    Route::get('/packages/{id}', [PackageController::class, 'show']);
+    Route::get('/gallery', [GalleryController::class, 'index']);
+
+    // Authentication (public with rate limiting)
     Route::post('/register', [AuthController::class, 'register'])
         ->middleware('throttle:register');
     Route::post('/login', [AuthController::class, 'login'])
         ->middleware('throttle:login');
 
+    // Authenticated endpoints (customer & admin)
     Route::middleware(['auth:sanctum', 'role:admin,customer'])->group(function (): void {
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::post('/logout-all', [AuthController::class, 'logoutAll']);
@@ -34,6 +45,7 @@ Route::prefix('v1')->group(function (): void {
             ->middleware('throttle:change-password');
     });
 
+    // Admin-only endpoints
     Route::prefix('admin')
         ->middleware(['auth:sanctum', 'role:admin'])
         ->group(function (): void {

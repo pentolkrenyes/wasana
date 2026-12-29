@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 
 class ApiResponse
@@ -18,6 +19,21 @@ class ApiResponse
             'data' => $data,
             'meta' => $meta,
         ], $status);
+    }
+
+    public static function paginated(
+        LengthAwarePaginator $paginator,
+        mixed $items,
+        string $message = 'Data berhasil diambil',
+    ): JsonResponse {
+        return self::success($items, $message, 200, [
+            'current_page' => $paginator->currentPage(),
+            'per_page' => $paginator->perPage(),
+            'total' => $paginator->total(),
+            'last_page' => $paginator->lastPage(),
+            'from' => $paginator->firstItem(),
+            'to' => $paginator->lastItem(),
+        ]);
     }
 
     public static function error(

@@ -99,6 +99,7 @@ wasana app/
    cd backend
    composer install
    php artisan key:generate
+   php artisan storage:link
    php artisan serve --host=0.0.0.0 --port=8000
    ```
 4. Uji endpoint health: `GET http://127.0.0.1:8000/api/v1/health`.

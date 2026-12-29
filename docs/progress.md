@@ -4,8 +4,8 @@ Terakhir diperbarui: `2026-12-29` (`Asia/Jakarta`)
 
 ## Fase Aktif
 
-- **PHASE 3 — Backend Authentication dan Role Authorization** -> **DONE**
-- Siap berlanjut ke **PHASE 4 — Backend Public API: Settings, Packages, dan Gallery**
+- **PHASE 4 — Backend Public API: Settings, Packages, dan Gallery** -> **DONE**
+- Siap berlanjut ke **PHASE 5 — Backend Booking Engine**
 
 ## Status Seluruh Fase
 
@@ -13,10 +13,10 @@ Terakhir diperbarui: `2026-12-29` (`Asia/Jakarta`)
 |---|---|---|---|
 | PHASE 0 | Discovery, Audit Repository, dan Technical Plan | `done` | Audit repo, tool, Laragon/MySQL, dan technical plan selesai |
 | PHASE 1 | Bootstrap Repository dan Project Setup | `done` | Seluruh acceptance criteria & build debug APK Android lulus |
-| PHASE 2 | Database Schema, Model, Seeder, dan Relasi | `done` | Schema MySQL, relasi Eloquent, seeder, command admin aman, & test database lulus (checkpoint Git `758a3c9`) |
-| PHASE 3 | Backend Authentication dan Role Authorization | `done` | Laravel Sanctum (`v4.5.0`), register/login/logout/profile/password, role middleware, rate limiting, 28 test (SQLite & MySQL) lulus |
-| PHASE 4 | Backend Public API: Settings, Packages, dan Gallery | `pending` | Berikutnya |
-| PHASE 5 | Backend Booking Engine | `pending` | — |
+| PHASE 2 | Database Schema, Model, Seeder, dan Relasi | `done` | Schema MySQL, relasi Eloquent, seeder, command admin aman, & test database lulus (checkpoint `758a3c9`) |
+| PHASE 3 | Backend Authentication dan Role Authorization | `done` | Laravel Sanctum (`v4.5.0`), register/login/logout/profile/password, role middleware, rate limiting (checkpoint `69afd88`, tag `phase-3-complete`) |
+| PHASE 4 | Backend Public API: Settings, Packages, dan Gallery | `done` | Endpoint publik `settings`, `packages`, `packages/{id}`, `gallery`, media helper, anti-N+1, 33 test (SQLite & MySQL) lulus |
+| PHASE 5 | Backend Booking Engine | `pending` | Berikutnya |
 | PHASE 6 | Backend Admin API dan Business Rules | `pending` | — |
 | PHASE 7 | Flutter Foundation dan Design System | `pending` | — |
 | PHASE 8 | Flutter Customer Application | `pending` | — |
@@ -28,42 +28,41 @@ Terakhir diperbarui: `2026-12-29` (`Asia/Jakarta`)
 | PHASE 14 | iOS Build dan App Store Preparation | `pending` | Terbatas pada Windows (butuh macOS/Xcode untuk build) |
 | PHASE 15 | Final Review, Handover, dan Definition of Done | `pending` | — |
 
-## Perubahan Utama (PHASE 3)
+## Perubahan Utama (PHASE 4)
 
-- **Git Checkpoint:** Menyimpan commit `758a3c9` (`chore: checkpoint phase 0-2 setup and database schema`) sebelum memulai PHASE 3.
-- **Sanctum & Migrasi Inkremental:**
-  - Memasang `laravel/sanctum v4.5.0` dan mempublish [sanctum.php](../backend/config/sanctum.php) (`expiration` default `43200` menit / 30 hari).
-  - Menjalankan migrasi inkremental `2026_12_29_104715_create_personal_access_tokens_table` pada MySQL `wasana` tanpa `migrate:fresh`.
-  - Menambahkan trait `HasApiTokens` pada [User.php](../backend/app/Models/User.php).
-- **Auth, Profile, & Role Guard:**
-  - [ApiResponse.php](../backend/app/Support/ApiResponse.php) & pembaruan [PhoneNormalizer.php](../backend/app/Support/PhoneNormalizer.php).
-  - [UserResource.php](../backend/app/Http/Resources/UserResource.php) (tanpa field sensitif `password` / `remember_token`).
-  - [AuthService.php](../backend/app/Services/AuthService.php) (registrasi memaksa role `customer`, login email/nomor WA ternormalisasi, pencabutan token saat logout & ganti password).
-  - Form Requests: [RegisterRequest.php](../backend/app/Http/Requests/Api/V1/Auth/RegisterRequest.php), [LoginRequest.php](../backend/app/Http/Requests/Api/V1/Auth/LoginRequest.php), [UpdateProfileRequest.php](../backend/app/Http/Requests/Api/V1/Auth/UpdateProfileRequest.php), [ChangePasswordRequest.php](../backend/app/Http/Requests/Api/V1/Auth/ChangePasswordRequest.php) (menolak input `role` dengan `prohibited`).
-  - Middleware: [EnsureUserHasRole.php](../backend/app/Http/Middleware/EnsureUserHasRole.php) (`role` alias pada [bootstrap/app.php](../backend/bootstrap/app.php) beserta JSON exception formatting).
-  - Controllers & Routes: [AuthController.php](../backend/app/Http/Controllers/Api/V1/AuthController.php), [ProfileController.php](../backend/app/Http/Controllers/Api/V1/ProfileController.php), [routes/api.php](../backend/routes/api.php) (`register`, `login`, `logout`, `logout-all`, `profile`, `change-password`, `profile/password`, `admin/auth-check`).
-  - Rate Limiters: `login`, `register`, dan `change-password` pada [AppServiceProvider.php](../backend/app/Providers/AppServiceProvider.php).
+- **Helpers & Response Formatting:**
+  - Memperbarui [ApiResponse.php](../backend/app/Support/ApiResponse.php) dengan helper `paginated()` untuk metadata pagination konsisten.
+  - Membuat [PublicMediaUrl.php](../backend/app/Support/PublicMediaUrl.php) untuk resolusi URL gambar (`http`/`https`, Laravel `public` disk `/storage/...`, serta deteksi `placeholder://`).
+- **API Resources & Validasi:**
+  - Membuat [PublicSettingResource.php](../backend/app/Http/Resources/PublicSettingResource.php) dengan allowlist eksplisit `ALLOWED_KEYS`.
+  - Membuat [PackageResource.php](../backend/app/Http/Resources/PackageResource.php) dan [PackageFeatureResource.php](../backend/app/Http/Resources/PackageFeatureResource.php) (`price` bertipe integer, `features` terurut).
+  - Membuat [GalleryResource.php](../backend/app/Http/Resources/GalleryResource.php) (penandaan eksplisit `is_placeholder` dan `placeholder_note`).
+  - Membuat [GalleryIndexRequest.php](../backend/app/Http/Requests/Api/V1/Public/GalleryIndexRequest.php) (validasi `category`, `page`, `per_page` maks `50`).
+- **Controllers, Routes, & Storage:**
+  - Membuat [PublicSettingController.php](../backend/app/Http/Controllers/Api/V1/PublicSettingController.php), [PackageController.php](../backend/app/Http/Controllers/Api/V1/PackageController.php), dan [GalleryController.php](../backend/app/Http/Controllers/Api/V1/GalleryController.php).
+  - Mendaftarkan endpoint publik pada [routes/api.php](../backend/routes/api.php): `GET /api/v1/settings`, `GET /api/v1/packages`, `GET /api/v1/packages/{id}`, `GET /api/v1/gallery`.
+  - Menjalankan `php artisan storage:link` (symlink `backend/public/storage` ter-ignore Git).
 - **Tests & Dokumentasi:**
-  - [AuthAndRoleTest.php](../backend/tests/Feature/AuthAndRoleTest.php) mencakup 16 skenario wajib registrasi, login, logout, profile, role guard, ganti password, anti privilege escalation, dan rate limiting.
-  - Membuat [api.md](api.md), [authentication.md](authentication.md), dan [security.md](security.md).
+  - Membuat [PublicApiTest.php](../backend/tests/Feature/PublicApiTest.php) (verifikasi akses publik, whitelist settings, filter aktif/soft-delete paket, integer price, urutan `sort_order`, `404` detail paket, filter & pagination galeri, validasi `422`, resolusi URL/placeholder, dan pencegahan N+1 query).
+  - Memperbarui [api.md](api.md) dan [development.md](development.md).
 
-## Pengujian dan Hasil yang Dijalankan (PHASE 3)
+## Pengujian dan Hasil yang Dijalankan (PHASE 4)
 
 | Pemeriksaan | Hasil | Detail |
 |---|---|---|
-| `php artisan migrate --force` (MySQL `wasana`) | **Lulus** | `2026_12_29_104715_create_personal_access_tokens_table` (`238.48ms`) |
-| `php artisan route:list --path=api` | **Lulus** | 10 route `/api/v1/*` terdaftar sesuai kontrak |
+| `php artisan route:list --path=api` | **Lulus** | 14 route `/api/v1/*` terdaftar |
+| `php artisan storage:link` | **Lulus** | `backend/public/storage` terhubung ke `backend/storage/app/public` |
 | `./vendor/bin/pint` & `./vendor/bin/pint --test` | **Lulus** | `passed` |
-| `php artisan test` (SQLite `:memory:`) | **Lulus** | `28 passed, 176 assertions` (`10.95s`) |
-| `php artisan test` (MySQL `wasana_test`) | **Lulus** | `28 passed, 176 assertions` (`15.02s`) |
+| `php artisan test` (SQLite `:memory:`) | **Lulus** | `33 passed, 238 assertions` (`42.39s`) |
+| `php artisan test` (MySQL `wasana_test`) | **Lulus** | `33 passed, 238 assertions` (`11.38s`) |
+| Live HTTP probe (`php artisan serve` ke DB `wasana`) | **Lulus** | `/settings` `200`, `/packages` 3 paket (`1500000`, `2000000`, `2500000`), `/packages/{id}` `200` & `999999` `404`, `/gallery?per_page=2&page=1` `200`, `/gallery?category=akad` `total=1`, `/gallery?per_page=0` `422` |
 
 ## Blocker dan Keputusan yang Menunggu
 
-1. **Build iOS (PHASE 14):** Masih terbatas pada Windows 11 (memerlukan macOS/Xcode untuk kompilasi iOS).
-2. **Aset & akun medsos resmi WASANA:** Galeri menggunakan `[Placeholder]` dan `instagram`/`tiktok` di `app_settings` menunggu data resmi pemilik proyek.
+1. **Build iOS (PHASE 14):** Terbatas pada Windows 11 (memerlukan macOS/Xcode).
+2. **Aset & medsos resmi WASANA:** Galeri memakai placeholder `placeholder://` (`is_placeholder: true`, `image_url: null`) dan beberapa field opsional `app_settings` (`description`, `logo`, `instagram`, `tiktok`, `contact_email`, `contact_address`, `operational_hours`) bernilai `null` hingga data resmi diisi pemilik proyek.
 
 ## Langkah Berikutnya
 
-1. Melanjutkan **PHASE 4 — Backend Public API: Settings, Packages, dan Gallery**:
-   - Endpoint publik `GET /api/v1/settings`, `GET /api/v1/packages`, `GET /api/v1/packages/{id}`, dan `GET /api/v1/gallery`.
-   - API Resources konsisten, penyembunyian paket nonaktif, urutan fasilitas, dan feature tests publik.
+1. Melanjutkan **PHASE 5 — Backend Booking Engine**:
+   - Generator kode booking unik `WSN`, validasi & normalisasi WA booking, snapshot paket/harga/fasilitas, idempotency anti-double-submit, status awal `pending` + log awal, serta isolasi endpoint `POST /api/v1/bookings`, `GET /api/v1/my-bookings`, dan `GET /api/v1/my-bookings/{id}`.

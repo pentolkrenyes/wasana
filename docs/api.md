@@ -330,4 +330,177 @@ Memverifikasi token dan hak akses role `admin`. Mengembalikan `401` bila tanpa t
 }
 ```
 
-> Endpoint publik (packages, gallery, settings), booking customer, serta dashboard/manajemen admin akan ditambahkan dan didokumentasikan pada **PHASE 4 – PHASE 6**.
+> Endpoint booking customer serta dashboard/manajemen admin akan ditambahkan dan didokumentasikan pada **PHASE 5 – PHASE 6**.
+
+---
+
+### 3.5 Public API (Tanpa Autentikasi)
+
+Seluruh endpoint di bawah dapat diakses oleh aplikasi mobile tanpa token login.
+
+#### `GET /api/v1/settings` (Publik)
+Mengambil konfigurasi publik WASANA berdasarkan whitelist `PublicSettingResource::ALLOWED_KEYS`. Secret, password, API key, maupun pengaturan internal tidak pernah dikembalikan.
+
+**Contoh Request:**
+```http
+GET /api/v1/settings
+Accept: application/json
+```
+
+**Response `200 OK`:**
+```json
+{
+  "success": true,
+  "message": "Informasi aplikasi berhasil diambil",
+  "data": {
+    "business_name": "WASANA Wedding Organizer",
+    "tagline": "Wujudkan Momen, Ciptakan Kenangan, Percayakan pada Kami.",
+    "description": null,
+    "logo_url": null,
+    "is_logo_placeholder": true,
+    "whatsapp_display": "0858 6975 7356",
+    "whatsapp_number": "6285869757356",
+    "whatsapp_url": "https://wa.me/6285869757356",
+    "instagram": null,
+    "tiktok": null,
+    "contact_email": null,
+    "contact_address": null,
+    "operational_hours": null,
+    "operational_timezone": "Asia/Jakarta"
+  },
+  "meta": null
+}
+```
+
+---
+
+#### `GET /api/v1/packages` (Publik)
+Mengambil daftar seluruh paket aktif (bukan nonaktif dan bukan soft-deleted), diurutkan berdasarkan harga termurah dan ID, lengkap dengan daftar fasilitas terurut (`sort_order`).
+
+**Contoh Request:**
+```http
+GET /api/v1/packages
+Accept: application/json
+```
+
+**Response `200 OK`:**
+```json
+{
+  "success": true,
+  "message": "Data paket berhasil diambil",
+  "data": [
+    {
+      "id": 1,
+      "name": "Paket Aruna",
+      "slug": "paket-aruna",
+      "description": "Paket wedding organizer inti untuk akad maupun resepsi yang tertib, hangat, dan terkoordinasi rapi.",
+      "price": 1500000,
+      "crew_count": 4,
+      "image_url": null,
+      "is_placeholder_image": true,
+      "features": [
+        {
+          "id": 1,
+          "feature_name": "MC (Master of Ceremony)",
+          "sort_order": 1
+        }
+      ]
+    }
+  ],
+  "meta": null
+}
+```
+> Nilai `price` dan `crew_count` dikirim sebagai **integer** JSON; pemformatan Rupiah (`Rp1.500.000`) dilakukan di sisi tampilan mobile.
+
+---
+
+#### `GET /api/v1/packages/{id}` (Publik)
+Mengambil detail satu paket aktif beserta seluruh fasilitasnya sesuai `sort_order`.
+
+**Contoh Request:**
+```http
+GET /api/v1/packages/1
+Accept: application/json
+```
+
+**Response `200 OK`:** mengembalikan object paket tunggal pada field `data` dengan struktur yang sama seperti item pada `GET /api/v1/packages` (`meta: null`).
+
+**Response `404 Not Found`** (bila ID tidak ditemukan, paket nonaktif, soft-deleted, atau parameter `{id}` tidak valid):
+```json
+{
+  "success": false,
+  "message": "Paket tidak ditemukan",
+  "errors": {}
+}
+```
+
+---
+
+#### `GET /api/v1/gallery` (Publik, Pagination & Filter)
+Mengambil daftar dokumentasi galeri yang aktif (`is_active = true`), mendukung filter kategori dan pagination.
+
+**Query Parameters:**
+| Parameter | Tipe | Aturan | Default |
+|---|---|---|---|
+| `category` | `string` | Opsional, maksimal 100 karakter, filter case-insensitive | — |
+| `page` | `integer` | Opsional, minimal `1` | `1` |
+| `per_page` | `integer` | Opsional, `1` s.d. `50` | `12` |
+
+**Contoh Request:**
+```http
+GET /api/v1/gallery?category=akad&page=1&per_page=10
+Accept: application/json
+```
+
+**Response `200 OK`:**
+```json
+{
+  "success": true,
+  "message": "Data galeri berhasil diambil",
+  "data": [
+    {
+      "id": 1,
+      "title": "[Placeholder] Momen Akad Nikah",
+      "description": "Contoh dokumentasi suasana akad nikah yang khidmat (placeholder aset resmi).",
+      "category": "Akad",
+      "image_url": null,
+      "is_placeholder": true,
+      "placeholder_note": "Gambar placeholder: dokumentasi acara resmi WASANA belum diunggah.",
+      "created_at": "2026-12-29T10:35:00+07:00"
+    }
+  ],
+  "meta": {
+    "current_page": 1,
+    "per_page": 10,
+    "total": 1,
+    "last_page": 1,
+    "from": 1,
+    "to": 1
+  }
+}
+```
+
+**Response `422 Unprocessable Entity`** (misalnya `per_page=0`, `per_page=100`, atau `page=abc`):
+```json
+{
+  "success": false,
+  "message": "Data yang dikirim belum valid",
+  "errors": {
+    "per_page": ["Jumlah data per halaman maksimal 50."]
+  }
+}
+```
+
+---
+
+## 4. Informasi Gambar & Laravel Storage
+
+- Gambar yang disimpan di disk `public` (`backend/storage/app/public/...`) disajikan melalui symlink `backend/public/storage` menggunakan perintah:
+  ```bash
+  cd backend
+  php artisan storage:link
+  ```
+- Resolusi URL gambar ditangani oleh `PublicMediaUrl::resolve()`:
+  - URL eksternal `http://` / `https://` diteruskan apa adanya (`is_placeholder: false`).
+  - Path relatif disk `public` (mis. `galleries/foto.jpg`) otomatis dikonversi menjadi `<APP_URL>/storage/galleries/foto.jpg` (`is_placeholder: false`).
+  - Nilai placeholder berawalan `placeholder://` atau `null` menghasilkan `image_url: null` dan `is_placeholder: true` (serta `placeholder_note` pada galeri) agar aplikasi Flutter menampilkan komponen placeholder secara eksplisit dan tidak menganggapnya sebagai foto acara asli.
