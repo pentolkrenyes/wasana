@@ -1,19 +1,12 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/routing/app_routes.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/outline_button.dart';
-import '../../../core/widgets/primary_button.dart';
-import '../../../core/widgets/wasana_wordmark.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/wasana_widgets.dart';
 
 /// Halaman pembuka publik WASANA Mobile (`/welcome`).
-///
-/// Menjadi gerbang utama sebelum pengguna menjelajahi layanan publik atau
-/// masuk akun (integrasi autentikasi penuh pada PHASE 8).
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
@@ -53,9 +46,8 @@ class WelcomeScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: WasanaSpacing.xs),
                         Text(
-                          'Jelajahi informasi layanan dan paket pernikahan kami. '
-                          'Fitur login, registrasi akun, dan booking online akan '
-                          'terhubung penuh pada fase berikutnya.',
+                          'Masuk atau buat akun calon pengantin untuk mengajukan '
+                          'booking dan memantau perkembangan acara pernikahan Anda.',
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
@@ -63,15 +55,21 @@ class WelcomeScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: WasanaSpacing.lg),
                         PrimaryButton(
-                          label: 'Jelajahi Layanan',
-                          icon: Icons.explore_outlined,
-                          onPressed: () => context.go(AppRoutes.home),
+                          label: 'Masuk Akun',
+                          icon: Icons.login_rounded,
+                          onPressed: () => context.go(AppRoutes.login),
                         ),
                         const SizedBox(height: WasanaSpacing.sm),
                         OutlineButton(
-                          label: 'Lihat Daftar Paket',
-                          icon: Icons.diamond_outlined,
-                          onPressed: () => context.go(AppRoutes.packages),
+                          label: 'Daftar Calon Pengantin',
+                          icon: Icons.person_add_alt_1_outlined,
+                          onPressed: () => context.go(AppRoutes.register),
+                        ),
+                        const AppDivider(label: 'atau'),
+                        SecondaryButton(
+                          label: 'Jelajahi Layanan WASANA',
+                          icon: Icons.explore_outlined,
+                          onPressed: () => context.go(AppRoutes.home),
                         ),
                         const SizedBox(height: WasanaSpacing.sm),
                         TextButton.icon(

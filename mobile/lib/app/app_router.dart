@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/routing/app_routes.dart';
 import '../core/routing/route_names.dart';
@@ -11,13 +11,21 @@ import '../features/admin/packages/presentation/admin_packages_placeholder_scree
 import '../features/admin/profile/presentation/admin_profile_placeholder_screen.dart';
 import '../features/admin/shell/admin_shell.dart';
 import '../features/auth/presentation/auth_session_provider.dart';
-import '../features/customer/bookings/presentation/customer_booking_detail_placeholder_screen.dart';
-import '../features/customer/bookings/presentation/customer_bookings_placeholder_screen.dart';
-import '../features/customer/home/presentation/customer_home_placeholder_screen.dart';
-import '../features/customer/packages/presentation/customer_contact_placeholder_screen.dart';
-import '../features/customer/packages/presentation/customer_package_detail_placeholder_screen.dart';
-import '../features/customer/packages/presentation/customer_packages_placeholder_screen.dart';
-import '../features/customer/profile/presentation/customer_profile_placeholder_screen.dart';
+import '../features/auth/presentation/login_screen.dart';
+import '../features/auth/presentation/register_screen.dart';
+import '../features/customer/bookings/presentation/booking_form_screen.dart';
+import '../features/customer/bookings/presentation/booking_success_screen.dart';
+import '../features/customer/bookings/presentation/booking_summary_screen.dart';
+import '../features/customer/bookings/presentation/my_booking_detail_screen.dart';
+import '../features/customer/bookings/presentation/my_bookings_screen.dart';
+import '../features/customer/gallery/presentation/gallery_screen.dart';
+import '../features/customer/home/presentation/home_screen.dart';
+import '../features/customer/packages/presentation/contact_screen.dart';
+import '../features/customer/packages/presentation/package_detail_screen.dart';
+import '../features/customer/packages/presentation/package_list_screen.dart';
+import '../features/customer/profile/presentation/change_password_screen.dart';
+import '../features/customer/profile/presentation/edit_profile_screen.dart';
+import '../features/customer/profile/presentation/profile_screen.dart';
 import '../features/customer/shell/customer_shell.dart';
 import '../features/splash/presentation/splash_screen.dart';
 import '../features/welcome/presentation/welcome_screen.dart';
@@ -25,10 +33,14 @@ import '../features/welcome/presentation/welcome_screen.dart';
 /// Listenable jembatan antara Riverpod [authSessionProvider] dan [GoRouter.refreshListenable].
 class RouterRefreshNotifier extends ChangeNotifier {
   RouterRefreshNotifier(this._ref) {
-    _subscription = _ref.listen<AuthSessionState>(
-      authSessionProvider,
-      (_, _) => notifyListeners(),
-    );
+    _subscription = _ref.listen<AuthSessionState>(authSessionProvider, (
+      previous,
+      next,
+    ) {
+      if (previous?.status != next.status || previous?.role != next.role) {
+        notifyListeners();
+      }
+    });
   }
 
   final Ref _ref;
@@ -41,15 +53,14 @@ class RouterRefreshNotifier extends ChangeNotifier {
   }
 }
 
-final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
-
 /// Provider konfigurasi rute GoRouter terpusat beserta role-based redirect guard.
 final routerProvider = Provider<GoRouter>((ref) {
+  final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
   final refreshNotifier = RouterRefreshNotifier(ref);
   ref.onDispose(refreshNotifier.dispose);
 
   return GoRouter(
-    navigatorKey: _rootNavigatorKey,
+    navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.splash,
     refreshListenable: refreshNotifier,
     redirect: (context, state) {
@@ -71,28 +82,80 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const WelcomeScreen(),
       ),
       GoRoute(
+        path: AppRoutes.login,
+        name: RouteNames.login,
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        name: RouteNames.register,
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
         path: AppRoutes.packageDetail,
         name: RouteNames.packageDetail,
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) {
           final id = state.pathParameters['id'] ?? '-';
-          return CustomerPackageDetailPlaceholderScreen(packageId: id);
+          return PackageDetailScreen(packageId: id);
         },
+      ),
+      GoRoute(
+        path: AppRoutes.gallery,
+        name: RouteNames.gallery,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const GalleryScreen(),
       ),
       GoRoute(
         path: AppRoutes.contact,
         name: RouteNames.contact,
-        parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => const CustomerContactPlaceholderScreen(),
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const ContactScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.bookingCreate,
+        name: RouteNames.bookingCreate,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) {
+          final rawPackageId = state.uri.queryParameters['packageId'];
+          final packageId = rawPackageId != null
+              ? int.tryParse(rawPackageId)
+              : null;
+          return CustomerBookingFormScreen(initialPackageId: packageId);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.bookingSummary,
+        name: RouteNames.bookingSummary,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const BookingSummaryScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.bookingSuccess,
+        name: RouteNames.bookingSuccess,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const BookingSuccessScreen(),
       ),
       GoRoute(
         path: AppRoutes.myBookingDetail,
         name: RouteNames.myBookingDetail,
-        parentNavigatorKey: _rootNavigatorKey,
+        parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) {
           final id = state.pathParameters['id'] ?? '-';
-          return CustomerBookingDetailPlaceholderScreen(bookingId: id);
+          return MyBookingDetailScreen(bookingId: id);
         },
+      ),
+      GoRoute(
+        path: AppRoutes.profileEdit,
+        name: RouteNames.profileEdit,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.changePassword,
+        name: RouteNames.changePassword,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const ChangePasswordScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -104,8 +167,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.home,
                 name: RouteNames.home,
-                builder: (context, state) =>
-                    const CustomerHomePlaceholderScreen(),
+                builder: (context, state) => const CustomerHomeScreen(),
               ),
             ],
           ),
@@ -114,8 +176,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.packages,
                 name: RouteNames.packages,
-                builder: (context, state) =>
-                    const CustomerPackagesPlaceholderScreen(),
+                builder: (context, state) => const PackageListScreen(),
               ),
             ],
           ),
@@ -124,8 +185,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.myBookings,
                 name: RouteNames.myBookings,
-                builder: (context, state) =>
-                    const CustomerBookingsPlaceholderScreen(),
+                builder: (context, state) => const MyBookingsScreen(),
               ),
             ],
           ),
@@ -134,8 +194,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.profile,
                 name: RouteNames.profile,
-                builder: (context, state) =>
-                    const CustomerProfilePlaceholderScreen(),
+                builder: (context, state) => const CustomerProfileScreen(),
               ),
             ],
           ),

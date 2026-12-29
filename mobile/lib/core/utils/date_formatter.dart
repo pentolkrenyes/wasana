@@ -148,6 +148,12 @@ class DateFormatter {
     return '${match.group(1)} WIB';
   }
 
+  /// Tanggal hari ini di zona waktu bisnis `Asia/Jakarta` (tanpa komponen jam).
+  static DateTime todayInJakarta([DateTime? clockUtc]) {
+    final jakartaNow = (clockUtc ?? DateTime.now().toUtc()).add(wibOffset);
+    return DateTime(jakartaNow.year, jakartaNow.month, jakartaNow.day);
+  }
+
   /// Format tanggal ke string payload backend `YYYY-MM-DD`.
   static String toApiDate(DateTime date) {
     return DateFormat('yyyy-MM-dd').format(date);

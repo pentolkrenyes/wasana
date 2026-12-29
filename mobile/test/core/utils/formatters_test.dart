@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wasana_mobile/core/utils/currency_formatter.dart';
 import 'package:wasana_mobile/core/utils/date_formatter.dart';
+import 'package:wasana_mobile/core/utils/uuid_generator.dart';
 import 'package:wasana_mobile/core/utils/validators.dart';
+import 'package:wasana_mobile/core/utils/whatsapp_launcher.dart';
 
 void main() {
   group('CurrencyFormatter', () {
@@ -38,11 +40,15 @@ void main() {
       );
       expect(DateFormatter.formatEventTime('09:00:00'), '09:00 WIB');
       expect(DateFormatter.toApiDate(DateTime(2027, 8, 5)), '2027-08-05');
+      expect(
+        DateFormatter.todayInJakarta(DateTime.utc(2026, 12, 29, 17, 30)),
+        DateTime(2026, 12, 30),
+      );
     });
   });
 
-  group('Validators', () {
-    test('normalizes and validates Indonesian WhatsApp numbers', () {
+  group('Validators, UUID & WhatsAppLauncher', () {
+    test('normalizes and validates Indonesian WhatsApp numbers and forms', () {
       expect(Validators.normalizePhone('0812-3456-7890'), '6281234567890');
       expect(Validators.normalizePhone('+62 858 6975 7356'), '6285869757356');
       expect(Validators.normalizePhone('81234567890'), '6281234567890');
@@ -63,6 +69,27 @@ void main() {
         Validators.confirmPassword('Mismatch123', 'SecretPass123'),
         isNotNull,
       );
+    });
+
+    test('generates valid UUID v4 and encoded WhatsApp URIs', () {
+      final uuid1 = UuidGenerator.v4();
+      final uuid2 = UuidGenerator.v4();
+      expect(
+        RegExp(
+          r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+        ).hasMatch(uuid1),
+        isTrue,
+      );
+      expect(uuid1, isNot(uuid2));
+
+      final uri = WhatsAppLauncher.buildUri(
+        rawPhoneNumber: '0858 6975 7356',
+        message: 'Halo WASANA & tim',
+      );
+      expect(uri.scheme, 'https');
+      expect(uri.host, 'wa.me');
+      expect(uri.path, '/6285869757356');
+      expect(uri.queryParameters['text'], 'Halo WASANA & tim');
     });
   });
 }

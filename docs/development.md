@@ -105,10 +105,14 @@ wasana app/
 4. Uji endpoint health: `GET http://127.0.0.1:8000/api/v1/health`.
 
 ### 4.2 Mobile Flutter (`mobile/`)
-Panduan arsitektur, design system, dan navigasi mobile tersedia lengkap di:
+Panduan arsitektur, design system, customer app, booking, dan navigasi mobile tersedia lengkap di:
 - [mobile-architecture.md](mobile-architecture.md)
 - [mobile-design-system.md](mobile-design-system.md)
 - [mobile-navigation.md](mobile-navigation.md)
+- [mobile-customer.md](mobile-customer.md)
+- [mobile-authentication.md](mobile-authentication.md)
+- [mobile-booking.md](mobile-booking.md)
+- [testing.md](testing.md)
 
 Konfigurasi API base URL tersedia di `lib/core/config/app_config.dart` melalui `--dart-define`:
 
@@ -145,5 +149,6 @@ Perintah harian pengembangan Flutter dari direktori `mobile/`:
 4. **PHASE 5:** Booking Engine (kode `WSN-YYYYMMDD-XXXXXX`, snapshot harga/fasilitas, validasi tanggal `Asia/Jakarta` & normalisasi WA, header `Idempotency-Key`, isolasi akun `404`, penguncian double booking 3 lapis; lihat [booking-workflow.md](booking-workflow.md)).
 5. **PHASE 6:** Admin API & Business Rules (dashboard statistik real-time `Asia/Jakarta`, CRUD paket + validasi upload gambar 5MB + arsip aman, manajemen klien read-only tanpa field sensitif).
 6. **PHASE 7:** Flutter Foundation & Design System (theme dual-role Customer/Admin, design tokens, 16 reusable widgets, Dio + Auth/Logging interceptors + `ApiErrorMapper`, Secure Storage, GoRouter role guard, formatter Rupiah & tanggal `Asia/Jakarta`, DTO selaras backend).
-7. **PHASE 8–9:** Customer App (13 layar penuh terhubung API) -> Admin App (12 layar manajemen terhubung API).
-7. **PHASE 10–15:** E2E Skenario A–E, QA, Security/Performance review, Deployment HTTPS, Android APK/AAB signing, iOS prep (macOS), Final Handover.
+7. **PHASE 8:** Customer App (Login, Register, Session restore `/profile`, Home API, Package List & Detail, Gallery filter/pagination/lightbox, Booking Form + Summary + UUID Idempotency + `409`, Booking Saya + Detail Timeline, Profile/Edit/Change Password, WhatsApp `url_launcher`).
+8. **PHASE 9:** Admin App (Dashboard, Booking search/filter/status + 409 conflict, Package CRUD/upload/archive, Client management, Profil Admin).
+9. **PHASE 10–15:** E2E Skenario A–E, QA, Security/Performance review, Deployment HTTPS, Android APK/AAB signing, iOS prep (macOS), Final Handover.

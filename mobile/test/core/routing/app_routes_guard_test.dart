@@ -19,7 +19,7 @@ void main() {
   );
 
   group('AppRoutes role & session guard', () {
-    test('redirects protected routes to /splash while initializing', () {
+    test('redirects non-splash routes to /splash while initializing', () {
       const initializing = AuthSessionState.initializing();
       expect(
         AppRoutes.evaluateRedirect(
@@ -37,67 +37,101 @@ void main() {
       );
     });
 
-    test('allows public routes for guest but redirects protected routes', () {
-      const guest = AuthSessionState.unauthenticated();
+    test(
+      'allows public routes for guest but redirects protected routes to login',
+      () {
+        const guest = AuthSessionState.unauthenticated();
 
-      expect(
-        AppRoutes.evaluateRedirect(
-          location: AppRoutes.welcome,
-          authState: guest,
-        ),
-        isNull,
-      );
-      expect(
-        AppRoutes.evaluateRedirect(location: AppRoutes.home, authState: guest),
-        isNull,
-      );
-      expect(
-        AppRoutes.evaluateRedirect(
-          location: AppRoutes.packages,
-          authState: guest,
-        ),
-        isNull,
-      );
-      expect(
-        AppRoutes.evaluateRedirect(
-          location: AppRoutes.packageDetailPath(1),
-          authState: guest,
-        ),
-        isNull,
-      );
-      expect(
-        AppRoutes.evaluateRedirect(
-          location: AppRoutes.contact,
-          authState: guest,
-        ),
-        isNull,
-      );
+        expect(
+          AppRoutes.evaluateRedirect(
+            location: AppRoutes.welcome,
+            authState: guest,
+          ),
+          isNull,
+        );
+        expect(
+          AppRoutes.evaluateRedirect(
+            location: AppRoutes.login,
+            authState: guest,
+          ),
+          isNull,
+        );
+        expect(
+          AppRoutes.evaluateRedirect(
+            location: AppRoutes.register,
+            authState: guest,
+          ),
+          isNull,
+        );
+        expect(
+          AppRoutes.evaluateRedirect(
+            location: AppRoutes.home,
+            authState: guest,
+          ),
+          isNull,
+        );
+        expect(
+          AppRoutes.evaluateRedirect(
+            location: AppRoutes.packages,
+            authState: guest,
+          ),
+          isNull,
+        );
+        expect(
+          AppRoutes.evaluateRedirect(
+            location: AppRoutes.packageDetailPath(1),
+            authState: guest,
+          ),
+          isNull,
+        );
+        expect(
+          AppRoutes.evaluateRedirect(
+            location: AppRoutes.gallery,
+            authState: guest,
+          ),
+          isNull,
+        );
+        expect(
+          AppRoutes.evaluateRedirect(
+            location: AppRoutes.contact,
+            authState: guest,
+          ),
+          isNull,
+        );
 
-      expect(
-        AppRoutes.evaluateRedirect(
-          location: AppRoutes.myBookings,
-          authState: guest,
-        ),
-        AppRoutes.welcome,
-      );
-      expect(
-        AppRoutes.evaluateRedirect(
-          location: AppRoutes.profile,
-          authState: guest,
-        ),
-        AppRoutes.welcome,
-      );
-      expect(
-        AppRoutes.evaluateRedirect(
-          location: AppRoutes.adminDashboard,
-          authState: guest,
-        ),
-        AppRoutes.welcome,
-      );
-    });
+        expect(
+          AppRoutes.evaluateRedirect(
+            location: AppRoutes.bookingCreate,
+            authState: guest,
+          ),
+          AppRoutes.login,
+        );
+        expect(
+          AppRoutes.evaluateRedirect(
+            location: AppRoutes.myBookings,
+            authState: guest,
+          ),
+          AppRoutes.login,
+        );
+        expect(
+          AppRoutes.evaluateRedirect(
+            location: AppRoutes.profile,
+            authState: guest,
+          ),
+          AppRoutes.login,
+        );
+        expect(
+          AppRoutes.evaluateRedirect(
+            location: AppRoutes.adminDashboard,
+            authState: guest,
+          ),
+          AppRoutes.login,
+        );
+      },
+    );
 
     test(
-      'blocks customer from admin routes and redirects admin to dashboard',
+      'blocks customer from admin/auth pages and keeps admin in /admin/*',
       () {
         const customer = AuthSessionState.authenticated(customerUser);
         const admin = AuthSessionState.authenticated(adminUser);
@@ -105,6 +139,13 @@ void main() {
         expect(
           AppRoutes.evaluateRedirect(
             location: AppRoutes.home,
+            authState: customer,
+          ),
+          isNull,
+        );
+        expect(
+          AppRoutes.evaluateRedirect(
+            location: AppRoutes.bookingCreate,
             authState: customer,
           ),
           isNull,
@@ -119,6 +160,13 @@ void main() {
         expect(
           AppRoutes.evaluateRedirect(
             location: AppRoutes.adminDashboard,
+            authState: customer,
+          ),
+          AppRoutes.home,
+        );
+        expect(
+          AppRoutes.evaluateRedirect(
+            location: AppRoutes.login,
             authState: customer,
           ),
           AppRoutes.home,
@@ -148,6 +196,13 @@ void main() {
         expect(
           AppRoutes.evaluateRedirect(
             location: AppRoutes.home,
+            authState: admin,
+          ),
+          AppRoutes.adminDashboard,
+        );
+        expect(
+          AppRoutes.evaluateRedirect(
+            location: AppRoutes.login,
             authState: admin,
           ),
           AppRoutes.adminDashboard,
