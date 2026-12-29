@@ -15,6 +15,7 @@ Desktop.ini
 backend/.env
 backend/.env.*
 !backend/.env.example
+!backend/.env.production.example
 mobile/.env
 mobile/.env.*
 !mobile/.env.example

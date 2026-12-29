@@ -206,6 +206,10 @@ class AdminPackageService
             $normalized = substr($normalized, strlen('storage/'));
         }
 
+        if ($normalized === '' || str_contains($normalized, '..') || str_contains($normalized, '\\')) {
+            return;
+        }
+
         if (Storage::disk('public')->exists($normalized)) {
             Storage::disk('public')->delete($normalized);
         }

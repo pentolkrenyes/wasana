@@ -69,6 +69,15 @@ void main() {
         ),
         throwsStateError,
       );
+      expect(
+        () => AppConfig.resolveBaseUrl(
+          env: AppEnvironment.production,
+          definedApiBaseUrl: 'http://api.wasana.id/api/v1',
+          platform: TargetPlatform.android,
+          isWeb: false,
+        ),
+        throwsStateError,
+      );
     });
   });
 

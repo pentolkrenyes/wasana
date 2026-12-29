@@ -56,12 +56,34 @@ class AdminDashboardService
             ->count();
 
         $recentBookings = Booking::query()
+            ->select([
+                'id',
+                'booking_code',
+                'bride_name',
+                'groom_name',
+                'event_date',
+                'package_name_snapshot',
+                'package_price_snapshot',
+                'status',
+                'created_at',
+            ])
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->limit(5)
             ->get();
 
         $upcomingEvents = Booking::query()
+            ->select([
+                'id',
+                'booking_code',
+                'bride_name',
+                'groom_name',
+                'event_date',
+                'event_time',
+                'venue',
+                'package_name_snapshot',
+                'status',
+            ])
             ->where('status', BookingStatus::Confirmed)
             ->whereDate('event_date', '>=', $todayJakarta)
             ->orderBy('event_date')

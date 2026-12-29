@@ -63,7 +63,51 @@ abstract class BasePackageRequest extends FormRequest
             ];
         }
 
-        return ['nullable', 'string', 'max:255'];
+        return ['nullable', 'string', 'max:255', $this->safeImagePathRule()];
+    }
+
+    protected function safeImagePathRule(): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail): void {
+            if (! is_string($value)) {
+                return;
+            }
+
+            $trimmed = trim($value);
+            if ($trimmed === '') {
+                return;
+            }
+
+            if (
+                str_contains($trimmed, '..') ||
+                str_contains($trimmed, '\\') ||
+                preg_match('/[\x00-\x1F\x7F]/', $trimmed) === 1
+            ) {
+                $fail('Path atau URL gambar paket tidak valid.');
+
+                return;
+            }
+
+            if (str_starts_with($trimmed, 'placeholder://')) {
+                if (preg_match('/^placeholder:\/\/[A-Za-z0-9\/_-]+$/', $trimmed) !== 1) {
+                    $fail('Format placeholder gambar tidak valid.');
+                }
+
+                return;
+            }
+
+            if (preg_match('/^https?:\/\//i', $trimmed) === 1) {
+                if (filter_var($trimmed, FILTER_VALIDATE_URL) === false) {
+                    $fail('URL gambar paket tidak valid.');
+                }
+
+                return;
+            }
+
+            if (preg_match('/^(?:\/?storage\/)?[A-Za-z0-9\/_.-]+$/', $trimmed) !== 1) {
+                $fail('Path gambar paket mengandung karakter yang tidak diizinkan.');
+            }
+        };
     }
 
     protected function positiveIntegerRule(string $fieldLabel): Closure

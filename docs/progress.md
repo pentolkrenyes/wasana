@@ -4,8 +4,8 @@ Terakhir diperbarui: `2026-12-29` (`Asia/Jakarta`)
 
 ## Fase Aktif
 
-- **PHASE 10 — Integrasi End-to-End dan Quality Assurance** -> **DONE**
-- Siap menyimpan checkpoint Git PHASE 10 (bila diminta) lalu berlanjut ke **PHASE 11 — Security, Performance, dan Production Readiness**
+- **PHASE 11 — Security, Performance, dan Production Readiness** -> **DONE**
+- Siap menyimpan checkpoint Git PHASE 11 (bila diminta) lalu berlanjut ke **PHASE 12 — Deployment Backend**
 
 ## Status Seluruh Fase
 
@@ -22,7 +22,7 @@ Terakhir diperbarui: `2026-12-29` (`Asia/Jakarta`)
 | PHASE 8 | Flutter Customer Application | `done` | Autentikasi Sanctum, Beranda/Paket/Galeri API, Booking form + summary + UUID idempotency + `409`, Booking Saya + detail timeline, Edit Profil/Password, WhatsApp deep link, 35 Flutter tests + analyze + debug APK lulus (checkpoint `b23ad9c`, tag `phase-8-complete`) |
 | PHASE 9 | Flutter Admin Application | `done` | Dashboard 11 KPI real-time, Booking search/filter/status + dialog `409`, Package CRUD + reorder fasilitas + upload `<= 5 MB` + arsip aman, Klien read-only, Profil Admin, 56/56 Flutter tests + analyze + format + debug APK lulus (checkpoint `c2006e1`, tag `phase-9-complete`) |
 | PHASE 10 | Integrasi End-to-End dan Quality Assurance | `done` | Live E2E di perangkat Android fisik `2312FPCA6G` <-> Laravel (`:8010`) <-> MySQL `wasana_test` lulus Skenario A–E; 3 bug integrasi diperbaiki; 44/44 backend SQLite & MySQL + Pint + 58/58 Flutter test + analyze + debug APK lulus |
-| PHASE 11 | Security, Performance, dan Production Readiness | `pending` | — |
+| PHASE 11 | Security, Performance, dan Production Readiness | `done` | Hardening CORS (`CORS_ALLOWED_ORIGINS`), Sanctum expiration (`SANCTUM_TOKEN_EXPIRATION` menit), `LOG_DAILY_DAYS=30`, exception `APP_DEBUG=false`, anti path traversal upload/image, validasi HTTPS production Flutter, backup-restore MySQL terisolasi, benchmark lokal bebas N+1, 51/51 backend (SQLite & MySQL) + Pint + 58/58 Flutter test + analyze + debug APK lulus |
 | PHASE 12 | Deployment Backend | `pending` | — |
 | PHASE 13 | Android Build, Signing, dan Release Candidate | `pending` | — |
 | PHASE 14 | iOS Build dan App Store Preparation | `pending` | Terbatas pada Windows (butuh macOS/Xcode untuk build) |
@@ -100,8 +100,25 @@ Terakhir diperbarui: `2026-12-29` (`Asia/Jakarta`)
 1. **Build & Pengujian iOS (PHASE 14):** Terbatas pada Windows 11 (memerlukan macOS/Xcode).
 2. **Android Emulator Lokal (`Medium_Phone_API_37.0`):** Gagal online via ADB (`adb offline`), sehingga pengujian Android langsung dijalankan pada **perangkat fisik `2312FPCA6G` (Android 16)**.
 3. **Verifikasi Picker Galeri OS & Aplikasi Eksternal:** Pengiriman multipart diuji live ke Laravel dengan `_FakePickedXFile`; ketuk galeri OS Android manual, aplikasi WhatsApp pihak ketiga eksternal, serta uji toggle jaringan offline fisik di UI belum diotomasi.
+4. **Deployment Live HTTPS (PHASE 12) & Signing Release Android (PHASE 13):** Belum dieksekusi pada PHASE 11 (mengikuti batasan scope; panduan & template `.env.production.example` sudah disiapkan).
+
+## Perubahan Utama & Pengujian (PHASE 11)
+
+- **Hardening Keamanan & Konfigurasi Production:**
+  - Menambahkan [cors.php](../backend/config/cors.php) berbasis `CORS_ALLOWED_ORIGINS` (dipisah koma, default `[]` pada `APP_ENV=production`), whitelist method & header (`Idempotency-Key`, `Authorization`, dll.), serta [backend/.env.production.example](../backend/.env.production.example) dan pembaruan [backend/.env.example](../backend/.env.example) + [.gitignore](../.gitignore).
+  - Memverifikasi `SANCTUM_TOKEN_EXPIRATION` (satuan menit: `43200` = 30 hari, contoh `720` = 12 jam) & menyempurnakan fallback string kosong di [sanctum.php](../backend/config/sanctum.php), serta menyelaraskan variabel retensi log harian `LOG_DAILY_DAYS=30` agar terhubung langsung dengan [logging.php](../backend/config/logging.php) (`default 14` hari bila tidak diisi).
+  - Memperkuat sanitasi `HttpExceptionInterface` dan `500` handler non-debug di [bootstrap/app.php](../backend/bootstrap/app.php).
+  - Menambahkan proteksi path traversal & skema berbahaya (`..`, `\`, control chars, `javascript:`, `data:`, `file://`) pada string `image` di [BasePackageRequest.php](../backend/app/Http/Requests/Api/V1/Admin/BasePackageRequest.php) dan [AdminPackageService.php](../backend/app/Services/AdminPackageService.php).
+  - Mengoptimalkan query [AdminDashboardService.php](../backend/app/Services/AdminDashboardService.php) dengan proyeksi kolom eksplisit (`select([...])`) pada `recentBookings` dan `upcomingEvents`.
+  - Menegakkan URL `https://` pada mode `AppEnvironment.production` di [app_config.dart](../mobile/lib/core/config/app_config.dart) beserta unit test di [app_config_and_network_test.dart](../mobile/test/core/config/app_config_and_network_test.dart).
+- **Verifikasi Backup & Restore MySQL + Benchmark & Regression Tests:**
+  - Dump & restore end-to-end database `wasana` (`24.948` bytes) -> `wasana_restore_test` terverifikasi identik (kemudian DB & file `.sql` uji dibersihkan), dan symlink `backend/public/storage` terverifikasi aktif ke `backend/storage/app/public`.
+  - Benchmark baseline single-request MySQL `wasana_test` (bukan load test): seluruh 8 endpoint utama merespons `2.35 ms`–`28.05 ms` rata-rata (maks `31.75 ms`) dengan `1`–`8` query konstan `O(1)`.
+  - Menambahkan [SecurityAndProductionReadinessTest.php](../backend/tests/Feature/SecurityAndProductionReadinessTest.php); Laravel Pint `passed`, backend SQLite `51/51` (`585` assertions, `4483ms`), backend MySQL `wasana_test` `51/51` (`585` assertions, `14138ms`), `dart format lib test integration_test` (`119` files, exit `0`; termasuk perapian whitespace [booking_flow_and_history_test.dart](../mobile/test/features/customer/booking_flow_and_history_test.dart)), `flutter analyze` `No issues found!` (`exit 0`), `flutter test` `58/58 passed` (`exit 0`), `flutter build apk --debug` berhasil (`74.1s`, `exit 0`).
+- **Dokumentasi PHASE 11:**
+  - Membuat [security-review.md](security-review.md), [performance-review.md](performance-review.md), [deployment.md](deployment.md), serta memperbarui [security.md](security.md) dan [progress.md](progress.md).
 
 ## Langkah Berikutnya
 
-1. Menunggu persetujuan checkpoint Git **PHASE 10** (`phase-10-complete`) bila diminta.
-2. Melanjutkan **PHASE 11 — Security, Performance, dan Production Readiness**.
+1. Menunggu persetujuan checkpoint Git **PHASE 11** (`phase-11-complete`) bila diminta.
+2. Melanjutkan **PHASE 12 — Deployment Backend** (ketika target server/hosting & domain HTTPS siap).

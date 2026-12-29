@@ -56,9 +56,22 @@ class AppConfig {
   }) {
     final trimmed = definedApiBaseUrl.trim();
     if (trimmed.isNotEmpty) {
-      return trimmed.endsWith('/')
+      final normalized = trimmed.endsWith('/')
           ? trimmed.substring(0, trimmed.length - 1)
           : trimmed;
+
+      if (env == AppEnvironment.production) {
+        final uri = Uri.tryParse(normalized);
+        if (uri == null ||
+            uri.scheme.toLowerCase() != 'https' ||
+            uri.host.isEmpty) {
+          throw StateError(
+            'API_BASE_URL pada mode production wajib menggunakan HTTPS.',
+          );
+        }
+      }
+
+      return normalized;
     }
 
     if (env == AppEnvironment.production) {

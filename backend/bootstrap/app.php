@@ -74,10 +74,19 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($e instanceof HttpExceptionInterface) {
                 $statusCode = $e->getStatusCode();
                 $message = match ($statusCode) {
+                    400 => 'Permintaan tidak valid',
+                    403 => 'Anda tidak memiliki akses untuk tindakan ini',
                     404 => 'Endpoint atau data tidak ditemukan',
                     405 => 'Metode HTTP tidak diizinkan',
+                    413 => 'Ukuran data atau file melebihi batas yang diizinkan server',
+                    419 => 'Sesi permintaan kedaluwarsa, silakan coba lagi',
                     429 => 'Terlalu banyak percobaan, silakan coba lagi nanti.',
-                    default => $e->getMessage() !== '' ? $e->getMessage() : 'Permintaan tidak dapat diproses',
+                    503 => 'Layanan sedang dalam pemeliharaan, silakan coba lagi nanti',
+                    default => $statusCode >= 500 && ! config('app.debug')
+                        ? 'Terjadi kesalahan pada server'
+                        : ($e->getMessage() !== '' && config('app.debug')
+                            ? $e->getMessage()
+                            : 'Permintaan tidak dapat diproses'),
                 };
 
                 return ApiResponse::error($message, $statusCode);
