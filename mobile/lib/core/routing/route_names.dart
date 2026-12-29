@@ -26,7 +26,14 @@ class RouteNames {
   // Admin routes
   static const String adminDashboard = 'adminDashboard';
   static const String adminBookings = 'adminBookings';
+  static const String adminBookingDetail = 'adminBookingDetail';
   static const String adminPackages = 'adminPackages';
+  static const String adminPackageCreate = 'adminPackageCreate';
+  static const String adminPackageDetail = 'adminPackageDetail';
+  static const String adminPackageEdit = 'adminPackageEdit';
   static const String adminClients = 'adminClients';
+  static const String adminClientDetail = 'adminClientDetail';
   static const String adminProfile = 'adminProfile';
+  static const String adminProfileEdit = 'adminProfileEdit';
+  static const String adminChangePassword = 'adminChangePassword';
 }

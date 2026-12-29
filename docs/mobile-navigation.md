@@ -34,11 +34,18 @@ Dokumen ini menjelaskan struktur rute GoRouter, aturan navigasi adaptif Customer
 ### Rute Admin (`role: admin`)
 | Path | Nama (`RouteNames`) | Keterangan |
 |---|---|---|
-| `/admin/dashboard` | `adminDashboard` | Tab 0 AdminShell (Dashboard ringkasan) |
-| `/admin/bookings` | `adminBookings` | Tab 1 AdminShell (Daftar & pengelolaan booking) |
-| `/admin/packages` | `adminPackages` | Tab 2 AdminShell (CRUD & arsip paket) |
-| `/admin/clients` | `adminClients` | Tab 3 AdminShell (Daftar & riwayat klien) |
-| `/admin/profile` | `adminProfile` | Tab 4 AdminShell (Profil & keamanan akun admin) |
+| `/admin/dashboard` | `adminDashboard` | Tab 0 AdminShell (Dashboard ringkasan 11 statistik & event) |
+| `/admin/bookings` | `adminBookings` | Tab 1 AdminShell (Daftar, cari, filter, & pagination booking) |
+| `/admin/bookings/:id` | `adminBookingDetail` | Detail booking, snapshot, catatan internal, ubah status (`rootNavigatorKey`) |
+| `/admin/packages` | `adminPackages` | Tab 2 AdminShell (Daftar, filter aktif, & arsip paket) |
+| `/admin/packages/create` | `adminPackageCreate` | Form tambah paket + fasilitas + upload foto (`rootNavigatorKey`, di atas `:id`) |
+| `/admin/packages/:id` | `adminPackageDetail` | Detail paket, seluruh fasilitas terurut, & konfirmasi arsip (`rootNavigatorKey`) |
+| `/admin/packages/:id/edit` | `adminPackageEdit` | Form edit paket, reorder fasilitas, & ganti foto (`rootNavigatorKey`) |
+| `/admin/clients` | `adminClients` | Tab 3 AdminShell (Daftar klien read-only, cari, & filter registrasi) |
+| `/admin/clients/:id` | `adminClientDetail` | Detail klien, ringkasan status, & riwayat booking (`rootNavigatorKey`) |
+| `/admin/profile` | `adminProfile` | Tab 4 AdminShell (Profil admin, role badge, & logout) |
+| `/admin/profile/edit` | `adminProfileEdit` | Form edit profil admin (`EditProfileScreen`, `rootNavigatorKey`) |
+| `/admin/profile/change-password` | `adminChangePassword` | Form ganti password admin (`ChangePasswordScreen`, `rootNavigatorKey`) |
 
 ---
 

@@ -81,28 +81,39 @@ mobile/
 │   │   ├── auth/presentation/auth_session_provider.dart
 │   │   ├── customer/
 │   │   │   ├── shell/customer_shell.dart
-│   │   │   ├── home/presentation/customer_home_placeholder_screen.dart
-│   │   │   ├── packages/presentation/
-│   │   │   ├── bookings/presentation/
-│   │   │   └── profile/presentation/
+│   │   │   ├── home/                  # Beranda & konten publik (settings/packages/gallery)
+│   │   │   ├── packages/              # Daftar paket, detail paket, & kontak WASANA
+│   │   │   ├── gallery/               # Grid galeri filter kategori, pagination, & lightbox
+│   │   │   ├── bookings/              # Form booking, summary, sukses, daftar & detail timeline
+│   │   │   └── profile/               # Profil, edit profil, & ubah password (dipakai Customer/Admin)
 │   │   └── admin/
 │   │       ├── shell/admin_shell.dart
-│   │       ├── dashboard/presentation/admin_dashboard_placeholder_screen.dart
-│   │       ├── bookings/presentation/admin_bookings_placeholder_screen.dart
-│   │       ├── packages/presentation/admin_packages_placeholder_screen.dart
-│   │       ├── clients/presentation/admin_clients_placeholder_screen.dart
-│   │       └── profile/presentation/admin_profile_placeholder_screen.dart
+│   │       ├── dashboard/             # Dashboard 11 KPI, recent bookings, & upcoming events
+│   │       ├── bookings/              # Daftar, cari, filter, detail snapshot, & dialog ubah status
+│   │       ├── packages/              # Daftar, detail, form tambah/edit, reorder fasilitas, & upload foto
+│   │       ├── clients/               # Daftar & detail klien read-only beserta riwayat booking
+│   │       └── profile/               # Profil admin, akses edit/ubah password, & logout
 │   └── shared/
 │       ├── models/                    # DTO selaras kontrak JSON /api/v1
 │       └── widgets/
-│           └── placeholder_page.dart  # Template halaman placeholder fase foundation
+│           └── placeholder_page.dart  # Template halaman utilitas
 └── test/
     ├── widget_test.dart
-    └── core/
-        ├── config/app_config_and_network_test.dart
-        ├── routing/app_routes_guard_test.dart
-        ├── utils/formatters_test.dart
-        └── widgets/design_system_widgets_test.dart
+    ├── core/
+    │   ├── config/app_config_and_network_test.dart
+    │   ├── routing/app_routes_guard_test.dart
+    │   ├── utils/formatters_test.dart
+    │   └── widgets/design_system_widgets_test.dart
+    └── features/
+        ├── auth/auth_repository_and_screens_test.dart
+        ├── customer/
+        │   ├── booking_flow_and_history_test.dart
+        │   └── home_packages_gallery_test.dart
+        └── admin/
+            ├── admin_bookings_test.dart
+            ├── admin_clients_and_profile_test.dart
+            ├── admin_dashboard_and_auth_test.dart
+            └── admin_packages_test.dart
 ```
 
 ---

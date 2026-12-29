@@ -453,6 +453,30 @@ void main() {
                 },
               }, 200);
             }
+            if (options.path == '/admin/dashboard') {
+              return _jsonResponse(<String, dynamic>{
+                'success': true,
+                'data': <String, dynamic>{
+                  'statistics': <String, dynamic>{
+                    'total_clients': 1,
+                    'total_bookings': 1,
+                    'active_bookings': 1,
+                    'pending_bookings': 1,
+                    'contacted_bookings': 0,
+                    'negotiation_bookings': 0,
+                    'waiting_confirmation_bookings': 0,
+                    'confirmed_bookings': 0,
+                    'completed_bookings': 0,
+                    'cancelled_bookings': 0,
+                    'upcoming_events': 0,
+                    'active_packages': 3,
+                  },
+                  'status_summary': <Map<String, dynamic>>[],
+                  'recent_bookings': <Map<String, dynamic>>[],
+                  'upcoming_events': <Map<String, dynamic>>[],
+                },
+              }, 200);
+            }
             return _jsonResponse(<String, dynamic>{}, 404);
           },
         );
@@ -480,7 +504,7 @@ void main() {
         await tester.tap(find.widgetWithText(ElevatedButton, 'Masuk'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Dashboard Admin'), findsOneWidget);
+        expect(find.text('Halo, Admin WASANA'), findsOneWidget);
         expect(container.read(authSessionProvider).isAdmin, isTrue);
       },
     );

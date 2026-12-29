@@ -7,11 +7,17 @@ import 'package:wasana_mobile/app/app_providers.dart';
 import 'package:wasana_mobile/app/app_router.dart';
 import 'package:wasana_mobile/core/constants/app_constants.dart';
 import 'package:wasana_mobile/core/routing/app_routes.dart';
+import 'package:wasana_mobile/features/admin/bookings/presentation/admin_booking_providers.dart';
+import 'package:wasana_mobile/features/admin/clients/presentation/admin_client_providers.dart';
+import 'package:wasana_mobile/features/admin/dashboard/presentation/admin_dashboard_providers.dart';
+import 'package:wasana_mobile/features/admin/packages/presentation/admin_package_providers.dart';
 import 'package:wasana_mobile/features/auth/presentation/auth_session_provider.dart';
 import 'package:wasana_mobile/features/customer/bookings/presentation/booking_providers.dart';
 import 'package:wasana_mobile/features/customer/home/data/public_content_remote_data_source.dart';
 import 'package:wasana_mobile/features/customer/home/data/public_content_repository.dart';
 import 'package:wasana_mobile/features/customer/home/presentation/public_content_providers.dart';
+import 'package:wasana_mobile/shared/models/admin_client_model.dart';
+import 'package:wasana_mobile/shared/models/admin_dashboard_model.dart';
 import 'package:wasana_mobile/shared/models/app_settings_model.dart';
 import 'package:wasana_mobile/shared/models/booking_model.dart';
 import 'package:wasana_mobile/shared/models/gallery_item_model.dart';
@@ -55,6 +61,56 @@ class _StubMyBookingsNotifier extends MyBookingsNotifier {
   @override
   Future<MyBookingsState> build() async => const MyBookingsState(
     items: <BookingModel>[],
+    currentPage: 1,
+    hasMore: false,
+  );
+}
+
+class _StubAdminDashboardNotifier extends AdminDashboardNotifier {
+  @override
+  Future<AdminDashboardModel> build() async => const AdminDashboardModel(
+    statistics: AdminDashboardStatistics(
+      totalClients: 0,
+      totalBookings: 0,
+      activeBookings: 0,
+      pendingBookings: 0,
+      contactedBookings: 0,
+      negotiationBookings: 0,
+      waitingConfirmationBookings: 0,
+      confirmedBookings: 0,
+      completedBookings: 0,
+      cancelledBookings: 0,
+      upcomingEvents: 0,
+      activePackages: 0,
+    ),
+    statusSummary: <BookingStatusCount>[],
+    recentBookings: <RecentBookingItem>[],
+    upcomingEvents: <UpcomingEventItem>[],
+  );
+}
+
+class _StubAdminBookingsNotifier extends AdminBookingsNotifier {
+  @override
+  Future<AdminBookingsState> build() async => const AdminBookingsState(
+    items: <BookingModel>[],
+    currentPage: 1,
+    hasMore: false,
+  );
+}
+
+class _StubAdminPackagesNotifier extends AdminPackagesNotifier {
+  @override
+  Future<AdminPackagesState> build() async => const AdminPackagesState(
+    items: <PackageModel>[],
+    currentPage: 1,
+    hasMore: false,
+  );
+}
+
+class _StubAdminClientsNotifier extends AdminClientsNotifier {
+  @override
+  Future<AdminClientsState> build() async => const AdminClientsState(
+    items: <AdminClientModel>[],
     currentPage: 1,
     hasMore: false,
   );
@@ -175,29 +231,36 @@ void main() {
                 const AuthSessionState.authenticated(adminUser),
               ),
             ),
+            adminDashboardProvider.overrideWith(
+              _StubAdminDashboardNotifier.new,
+            ),
+            adminBookingsProvider.overrideWith(_StubAdminBookingsNotifier.new),
+            adminPackagesProvider.overrideWith(_StubAdminPackagesNotifier.new),
+            adminClientsProvider.overrideWith(_StubAdminClientsNotifier.new),
           ],
           child: const WasanaApp(),
         ),
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Dashboard Admin'), findsOneWidget);
+      expect(find.text('Halo, Admin WASANA'), findsOneWidget);
       expect(find.byType(NavigationBar), findsOneWidget);
 
       await tester.tap(find.text('Booking'));
       await tester.pumpAndSettle();
-      expect(find.text('Manajemen Booking Admin'), findsOneWidget);
+      expect(find.text('Kelola Booking'), findsOneWidget);
 
       await tester.tap(find.text('Paket'));
       await tester.pumpAndSettle();
-      expect(find.text('Manajemen Paket & Fasilitas'), findsOneWidget);
+      expect(find.text('Kelola Paket'), findsOneWidget);
 
       await tester.tap(find.text('Klien'));
       await tester.pumpAndSettle();
-      expect(find.text('Daftar & Riwayat Calon Pengantin'), findsOneWidget);
+      expect(find.text('Data Klien'), findsOneWidget);
 
       await tester.tap(find.text('Profil'));
       await tester.pumpAndSettle();
+      expect(find.text('Profil Admin'), findsOneWidget);
       expect(find.text('Admin WASANA'), findsOneWidget);
 
       tester.view.physicalSize = const Size(800, 1280);

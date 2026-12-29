@@ -4,8 +4,8 @@ Terakhir diperbarui: `2026-12-29` (`Asia/Jakarta`)
 
 ## Fase Aktif
 
-- **PHASE 8 — Flutter Customer Application** -> **DONE**
-- Siap menyimpan checkpoint Git PHASE 8 lalu berlanjut ke **PHASE 9 — Flutter Admin Application**
+- **PHASE 9 — Flutter Admin Application** -> **DONE**
+- Siap menyimpan checkpoint Git PHASE 9 (bila diminta) lalu berlanjut ke **PHASE 10 — Integrasi End-to-End dan Quality Assurance**
 
 ## Status Seluruh Fase
 
@@ -19,8 +19,8 @@ Terakhir diperbarui: `2026-12-29` (`Asia/Jakarta`)
 | PHASE 5 | Backend Booking Engine | `done` | Booking customer, snapshot, `WSN`, idempotency SHA-256, status & 3-layer date locking (checkpoint `952d446`, tag `phase-5-complete`) |
 | PHASE 6 | Backend Admin API dan Business Rules | `done` | Dashboard agregasi DB, CRUD & arsip paket + upload gambar 5MB, manajemen klien read-only (checkpoint `366f01f`, tag `phase-6-complete`) |
 | PHASE 7 | Flutter Foundation dan Design System | `done` | Design tokens, dual theme Customer/Admin, 16 reusable widgets, Splash, GoRouter + guard (checkpoint `ea27885`, tag `phase-7-complete`) |
-| PHASE 8 | Flutter Customer Application | `done` | Autentikasi Sanctum, Beranda/Paket/Galeri API, Booking form + summary + UUID idempotency + `409`, Booking Saya + detail timeline, Edit Profil/Password, WhatsApp deep link, 35 Flutter tests + analyze + debug APK lulus |
-| PHASE 9 | Flutter Admin Application | `pending` | Berikutnya (setelah checkpoint Git PHASE 8 bila diminta) |
+| PHASE 8 | Flutter Customer Application | `done` | Autentikasi Sanctum, Beranda/Paket/Galeri API, Booking form + summary + UUID idempotency + `409`, Booking Saya + detail timeline, Edit Profil/Password, WhatsApp deep link, 35 Flutter tests + analyze + debug APK lulus (checkpoint `b23ad9c`, tag `phase-8-complete`) |
+| PHASE 9 | Flutter Admin Application | `done` | Dashboard 11 KPI real-time, Booking search/filter/status + dialog `409`, Package CRUD + reorder fasilitas + upload `<= 5 MB` + arsip aman, Klien read-only, Profil Admin, 56/56 Flutter tests + analyze + format + debug APK lulus |
 | PHASE 10 | Integrasi End-to-End dan Quality Assurance | `pending` | — |
 | PHASE 11 | Security, Performance, dan Production Readiness | `pending` | — |
 | PHASE 12 | Deployment Backend | `pending` | — |
@@ -49,23 +49,44 @@ Terakhir diperbarui: `2026-12-29` (`Asia/Jakarta`)
   - Menambahkan [auth_repository_and_screens_test.dart](../mobile/test/features/auth/auth_repository_and_screens_test.dart), [home_packages_gallery_test.dart](../mobile/test/features/customer/home_packages_gallery_test.dart), [booking_flow_and_history_test.dart](../mobile/test/features/customer/booking_flow_and_history_test.dart), serta memperbarui [app_routes_guard_test.dart](../mobile/test/core/routing/app_routes_guard_test.dart), [formatters_test.dart](../mobile/test/core/utils/formatters_test.dart), dan [widget_test.dart](../mobile/test/widget_test.dart).
   - Membuat [mobile-customer.md](mobile-customer.md), [mobile-authentication.md](mobile-authentication.md), [mobile-booking.md](mobile-booking.md), [testing.md](testing.md), dan memperbarui [mobile-navigation.md](mobile-navigation.md) & [development.md](development.md).
 
-## Pengujian dan Hasil yang Dijalankan (PHASE 8)
+## Perubahan Utama (PHASE 9)
+
+- **Dependency, iOS Permission, Model, & Utilitas:**
+  - Menambahkan `image_picker: ^1.2.4` pada [pubspec.yaml](../mobile/pubspec.yaml) dan `NSPhotoLibraryUsageDescription` di [Info.plist](../mobile/ios/Runner/Info.plist).
+  - Memperbarui [booking_status.dart](../mobile/lib/shared/models/booking_status.dart) (`allowedTransitions` & `canTransitionTo`), [booking_model.dart](../mobile/lib/shared/models/booking_model.dart) (`packageCrewCountSnapshot`), dan [whatsapp_launcher.dart](../mobile/lib/core/utils/whatsapp_launcher.dart) (`adminContactCoupleMessage` & `adminContactClientMessage`).
+- **Admin Dashboard & Role Routing:**
+  - [admin_dashboard_remote_data_source.dart](../mobile/lib/features/admin/dashboard/data/admin_dashboard_remote_data_source.dart), [admin_dashboard_repository.dart](../mobile/lib/features/admin/dashboard/data/admin_dashboard_repository.dart), [admin_dashboard_providers.dart](../mobile/lib/features/admin/dashboard/presentation/admin_dashboard_providers.dart), dan [admin_dashboard_screen.dart](../mobile/lib/features/admin/dashboard/presentation/admin_dashboard_screen.dart).
+  - Memperbarui [route_names.dart](../mobile/lib/core/routing/route_names.dart), [app_routes.dart](../mobile/lib/core/routing/app_routes.dart), dan [app_router.dart](../mobile/lib/app/app_router.dart) dengan 7 rute detail/form/profil admin serta menghapus 5 placeholder admin PHASE 7.
+- **Admin Booking Management & Konflik `409`:**
+  - [admin_booking_remote_data_source.dart](../mobile/lib/features/admin/bookings/data/admin_booking_remote_data_source.dart), [admin_booking_repository.dart](../mobile/lib/features/admin/bookings/data/admin_booking_repository.dart), [admin_booking_providers.dart](../mobile/lib/features/admin/bookings/presentation/admin_booking_providers.dart).
+  - [admin_bookings_screen.dart](../mobile/lib/features/admin/bookings/presentation/admin_bookings_screen.dart), [admin_booking_detail_screen.dart](../mobile/lib/features/admin/bookings/presentation/admin_booking_detail_screen.dart), dan [admin_booking_status_dialog.dart](../mobile/lib/features/admin/bookings/presentation/admin_booking_status_dialog.dart).
+- **Admin Package CRUD, Reorder Fasilitas, & Upload Gambar:**
+  - [package_image_picker_service.dart](../mobile/lib/features/admin/packages/data/package_image_picker_service.dart) (`PackageImageValidator` JPEG/PNG/WebP `<= 5 MB` & `AdminImagePickerService`), [admin_package_remote_data_source.dart](../mobile/lib/features/admin/packages/data/admin_package_remote_data_source.dart) (`POST` + `_method=PATCH` multipart saat edit dengan gambar), [admin_package_repository.dart](../mobile/lib/features/admin/packages/data/admin_package_repository.dart), dan [admin_package_providers.dart](../mobile/lib/features/admin/packages/presentation/admin_package_providers.dart).
+  - [admin_packages_screen.dart](../mobile/lib/features/admin/packages/presentation/admin_packages_screen.dart), [admin_package_detail_screen.dart](../mobile/lib/features/admin/packages/presentation/admin_package_detail_screen.dart), dan [admin_package_form_screen.dart](../mobile/lib/features/admin/packages/presentation/admin_package_form_screen.dart).
+- **Admin Client Management (Read-Only) & Profil Admin:**
+  - [admin_client_remote_data_source.dart](../mobile/lib/features/admin/clients/data/admin_client_remote_data_source.dart), [admin_client_repository.dart](../mobile/lib/features/admin/clients/data/admin_client_repository.dart), [admin_client_providers.dart](../mobile/lib/features/admin/clients/presentation/admin_client_providers.dart).
+  - [admin_clients_screen.dart](../mobile/lib/features/admin/clients/presentation/admin_clients_screen.dart), [admin_client_detail_screen.dart](../mobile/lib/features/admin/clients/presentation/admin_client_detail_screen.dart), dan [admin_profile_screen.dart](../mobile/lib/features/admin/profile/presentation/admin_profile_screen.dart).
+- **Tests & Dokumentasi PHASE 9:**
+  - Menambahkan [admin_dashboard_and_auth_test.dart](../mobile/test/features/admin/admin_dashboard_and_auth_test.dart), [admin_bookings_test.dart](../mobile/test/features/admin/admin_bookings_test.dart), [admin_packages_test.dart](../mobile/test/features/admin/admin_packages_test.dart), dan [admin_clients_and_profile_test.dart](../mobile/test/features/admin/admin_clients_and_profile_test.dart), serta memperbarui [widget_test.dart](../mobile/test/widget_test.dart) dan [auth_repository_and_screens_test.dart](../mobile/test/features/auth/auth_repository_and_screens_test.dart).
+  - Membuat [mobile-admin.md](mobile-admin.md), [mobile-admin-bookings.md](mobile-admin-bookings.md), [mobile-admin-packages.md](mobile-admin-packages.md), [mobile-admin-clients.md](mobile-admin-clients.md), serta memperbarui [mobile-navigation.md](mobile-navigation.md), [mobile-architecture.md](mobile-architecture.md), [testing.md](testing.md), dan [development.md](development.md).
+
+## Pengujian dan Hasil yang Dijalankan (PHASE 9)
 
 | Pemeriksaan | Hasil | Detail |
 |---|---|---|
-| `dart format .` | **Lulus** | `Formatted 96 files (0 changed) in 0.67 seconds.` |
-| `flutter analyze` | **Lulus** | `No issues found! (ran in 18.1s)` |
-| `flutter test` | **Lulus** | **35/35 tests passed** (`All tests passed!` dalam `32s`) — mencakup Auth/Session, Home/Packages/Gallery API, Form/Summary/Idempotency/`409`/`422`, My Bookings & Timeline, Profile/Edit/Logout, WhatsApp URI, dan Router Guard |
-| `flutter build apk --debug` | **Lulus** | `Running Gradle task 'assembleDebug'... 166.1s` -> `mobile/build/app/outputs/flutter-apk/app-debug.apk` (`204.115.059` bytes) |
+| `dart format .` | **Lulus** | `Formatted 118 files (0 changed) in 2.09 seconds.` (exit code `0`) |
+| `flutter analyze` | **Lulus** | `No issues found! (ran in 4.4s)` (exit code `0`) |
+| `flutter test` | **Lulus** | **56/56 tests passed** (`00:50 +56: All tests passed!`, durasi `1m5s`, exit code `0`) — mencakup seluruh unit, repository, provider, widget, Customer App, & Admin App |
+| `flutter build apk --debug` | **Lulus** | `Running Gradle task 'assembleDebug'... 283.3s` -> `mobile/build/app/outputs/flutter-apk/app-debug.apk` (`204.424.613` bytes, exit code `0`) |
 | Integritas Backend (`git status --short backend/`) | **Bersih** | Tidak ada file backend PHASE 1–6 yang berubah |
-| `flutter devices` | **Info** | Hanya desktop Windows, Chrome, dan Edge terdeteksi (belum ada perangkat/emulator Android aktif; pengujian perangkat fisik disiapkan untuk runtime live) |
+| `flutter devices` | **Info** | Terdeteksi Windows desktop, Chrome, dan Edge (belum ada perangkat/emulator Android aktif; verifikasi live end-to-end dijadwalkan pada PHASE 10) |
 
 ## Blocker dan Keputusan yang Menunggu
 
 1. **Build iOS (PHASE 14):** Terbatas pada Windows 11 (memerlukan macOS/Xcode).
-2. **Perangkat/Emulator Android Fisik:** Belum ada target Android yang tersambung/berjalan pada host saat verifikasi PHASE 8; verifikasi penuh runtime menggunakan `flutter test` terintegrasi HTTP stub, sedangkan pengujian live terhadap Laravel server di perangkat/emulator dapat langsung dilakukan dengan `flutter run --dart-define=API_BASE_URL=...`.
+2. **Perangkat/Emulator Android Fisik:** Belum ada target Android yang tersambung/berjalan pada host saat verifikasi PHASE 9; seluruh pengujian API admin dan navigasi diuji via adapter HTTP mock, sedangkan pengujian live terintegrasi server Laravel dilakukan pada PHASE 10.
 
 ## Langkah Berikutnya
 
-1. Menunggu instruksi checkpoint Git **PHASE 8** (`phase-8-complete`) bila diperlukan.
-2. Melanjutkan **PHASE 9 — Flutter Admin Application** (mengintegrasikan 12 layar Admin WASANA ke endpoint `/api/v1/admin/*`).
+1. Menunggu instruksi checkpoint Git **PHASE 9** (`phase-9-complete`) bila diminta.
+2. Melanjutkan **PHASE 10 — Integrasi End-to-End dan Quality Assurance** (pengujian Skenario A–E pada server backend & target Android).

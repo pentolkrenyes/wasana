@@ -64,6 +64,19 @@ class WhatsAppLauncher {
     return 'Halo WASANA Wedding Organizer, saya ingin menanyakan perkembangan '
         'booking $bookingCode (status saat ini: $statusLabel).';
   }
+
+  static String adminContactCoupleMessage({
+    required String coupleName,
+    required String bookingCode,
+  }) {
+    return 'Halo $coupleName, kami dari tim admin WASANA Wedding Organizer '
+        'ingin menindaklanjuti booking $bookingCode Anda.';
+  }
+
+  static String adminContactClientMessage(String clientName) {
+    return 'Halo $clientName, kami dari tim admin WASANA Wedding Organizer '
+        'menghubungi Anda terkait rencana acara pernikahan Anda.';
+  }
 }
 
 final whatsappLauncherProvider = Provider<WhatsAppLauncher>(

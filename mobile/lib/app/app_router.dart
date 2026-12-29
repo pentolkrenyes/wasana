@@ -4,11 +4,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/routing/app_routes.dart';
 import '../core/routing/route_names.dart';
-import '../features/admin/bookings/presentation/admin_bookings_placeholder_screen.dart';
-import '../features/admin/clients/presentation/admin_clients_placeholder_screen.dart';
-import '../features/admin/dashboard/presentation/admin_dashboard_placeholder_screen.dart';
-import '../features/admin/packages/presentation/admin_packages_placeholder_screen.dart';
-import '../features/admin/profile/presentation/admin_profile_placeholder_screen.dart';
+import '../features/admin/bookings/presentation/admin_booking_detail_screen.dart';
+import '../features/admin/bookings/presentation/admin_bookings_screen.dart';
+import '../features/admin/clients/presentation/admin_client_detail_screen.dart';
+import '../features/admin/clients/presentation/admin_clients_screen.dart';
+import '../features/admin/dashboard/presentation/admin_dashboard_screen.dart';
+import '../features/admin/packages/presentation/admin_package_detail_screen.dart';
+import '../features/admin/packages/presentation/admin_package_form_screen.dart';
+import '../features/admin/packages/presentation/admin_packages_screen.dart';
+import '../features/admin/profile/presentation/admin_profile_screen.dart';
 import '../features/admin/shell/admin_shell.dart';
 import '../features/auth/presentation/auth_session_provider.dart';
 import '../features/auth/presentation/login_screen.dart';
@@ -210,8 +214,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.adminDashboard,
                 name: RouteNames.adminDashboard,
-                builder: (context, state) =>
-                    const AdminDashboardPlaceholderScreen(),
+                builder: (context, state) => const AdminDashboardScreen(),
               ),
             ],
           ),
@@ -220,8 +223,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.adminBookings,
                 name: RouteNames.adminBookings,
-                builder: (context, state) =>
-                    const AdminBookingsPlaceholderScreen(),
+                builder: (context, state) => const AdminBookingsScreen(),
               ),
             ],
           ),
@@ -230,8 +232,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.adminPackages,
                 name: RouteNames.adminPackages,
-                builder: (context, state) =>
-                    const AdminPackagesPlaceholderScreen(),
+                builder: (context, state) => const AdminPackagesScreen(),
               ),
             ],
           ),
@@ -240,8 +241,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.adminClients,
                 name: RouteNames.adminClients,
-                builder: (context, state) =>
-                    const AdminClientsPlaceholderScreen(),
+                builder: (context, state) => const AdminClientsScreen(),
               ),
             ],
           ),
@@ -250,12 +250,59 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.adminProfile,
                 name: RouteNames.adminProfile,
-                builder: (context, state) =>
-                    const AdminProfilePlaceholderScreen(),
+                builder: (context, state) => const AdminProfileScreen(),
               ),
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.adminBookingDetail,
+        name: RouteNames.adminBookingDetail,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => AdminBookingDetailScreen(
+          bookingId: state.pathParameters['id'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.adminPackageCreate,
+        name: RouteNames.adminPackageCreate,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const AdminPackageFormScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminPackageDetail,
+        name: RouteNames.adminPackageDetail,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => AdminPackageDetailScreen(
+          packageId: state.pathParameters['id'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.adminPackageEdit,
+        name: RouteNames.adminPackageEdit,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) =>
+            AdminPackageFormScreen(packageId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: AppRoutes.adminClientDetail,
+        name: RouteNames.adminClientDetail,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) =>
+            AdminClientDetailScreen(clientId: state.pathParameters['id'] ?? ''),
+      ),
+      GoRoute(
+        path: AppRoutes.adminProfileEdit,
+        name: RouteNames.adminProfileEdit,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminChangePassword,
+        name: RouteNames.adminChangePassword,
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const ChangePasswordScreen(),
       ),
     ],
   );

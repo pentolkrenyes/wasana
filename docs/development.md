@@ -39,6 +39,7 @@ Dokumen ini merangkum konfigurasi teknologi aktual, versi dependency terinstal, 
   - `flutter_secure_storage: ^11.2.0`
   - `intl: ^0.20.3`
   - `url_launcher: ^6.3.3`
+  - `image_picker: ^1.2.4` (beserta permission `NSPhotoLibraryUsageDescription` di `ios/Runner/Info.plist` pada PHASE 9)
   - `material_ui: ^1.1.0` (`1.14.0` terpasang dari template Flutter 3.50.4)
   - `cupertino_icons: ^1.0.8` (`1.0.9`)
 - **Dev & Testing:**
@@ -112,6 +113,10 @@ Panduan arsitektur, design system, customer app, booking, dan navigasi mobile te
 - [mobile-customer.md](mobile-customer.md)
 - [mobile-authentication.md](mobile-authentication.md)
 - [mobile-booking.md](mobile-booking.md)
+- [mobile-admin.md](mobile-admin.md)
+- [mobile-admin-bookings.md](mobile-admin-bookings.md)
+- [mobile-admin-packages.md](mobile-admin-packages.md)
+- [mobile-admin-clients.md](mobile-admin-clients.md)
 - [testing.md](testing.md)
 
 Konfigurasi API base URL tersedia di `lib/core/config/app_config.dart` melalui `--dart-define`:

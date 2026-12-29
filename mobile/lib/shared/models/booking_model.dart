@@ -23,6 +23,7 @@ class BookingModel {
     this.whatsappUrl,
     this.notes,
     this.packageFeaturesSnapshot = const <String>[],
+    this.packageCrewCountSnapshot,
     this.statusLogs = const <BookingStatusLogModel>[],
     this.internalNote,
     this.customer,
@@ -48,6 +49,7 @@ class BookingModel {
   final String packageNameSnapshot;
   final int packagePriceSnapshot;
   final List<String> packageFeaturesSnapshot;
+  final int? packageCrewCountSnapshot;
   final List<BookingStatusLogModel> statusLogs;
   final String? internalNote;
   final UserModel? customer;
@@ -112,6 +114,8 @@ class BookingModel {
       packagePriceSnapshot:
           (json['package_price_snapshot'] as num?)?.toInt() ?? 0,
       packageFeaturesSnapshot: features,
+      packageCrewCountSnapshot: (json['package_crew_count_snapshot'] as num?)
+          ?.toInt(),
       statusLogs: logs,
       internalNote: json['internal_note']?.toString(),
       customer: customer,

@@ -44,7 +44,7 @@ Dokumen ini merangkum cara menjalankan seluruh suite pengujian pada backend Lara
   cd mobile
   flutter test
   ```
-  Cakupan suite test mobile saat ini (**35 tests**):
+  Cakupan suite test mobile saat ini (**56 tests**):
   - `test/core/utils/formatters_test.dart` — Rupiah formatter, tanggal Indonesia `Asia/Jakarta`, normalisasi WA, UUID v4, dan URI WhatsApp.
   - `test/core/config/app_config_and_network_test.dart` — Resolver `API_BASE_URL`, `SecureStorageService`, interceptor token/401, `ApiErrorMapper`, DTO parsing.
   - `test/core/routing/app_routes_guard_test.dart` — Role-based redirect guard untuk tamu, customer, dan admin.
@@ -52,13 +52,17 @@ Dokumen ini merangkum cara menjalankan seluruh suite pengujian pada backend Lara
   - `test/features/auth/auth_repository_and_screens_test.dart` — Login, register, verifikasi sesi `/profile`, edit profil, logout, dan redirect role.
   - `test/features/customer/home_packages_gallery_test.dart` — Integrasi API publik Beranda, Paket, Detail Paket (`404`/nonaktif), Galeri (filter kategori, pagination, placeholder).
   - `test/features/customer/booking_flow_and_history_test.dart` — Alur form booking, idempotency retry & UUID baru, anti-double-submit, penanganan `409`/`422`, layar sukses, filter status `Booking Saya`, detail timeline, privasi `internal_note`.
-  - `test/widget_test.dart` — Splash screen, Welcome, `CustomerShell` 4 menu, `AdminShell` 5 menu & responsivitas tablet.
+  - `test/features/admin/admin_dashboard_and_auth_test.dart` — Guard rute sub-admin, `401` cleanup + redirect ke login, parsing & tampilan 11 KPI dashboard, error `500`/retry, `403` access denied, tanpa angka pendapatan fiktif, responsivitas `320px`.
+  - `test/features/admin/admin_bookings_test.dart` — Aturan transisi status backend, daftar booking + debounce search + filter status + pagination, detail booking (snapshot harga/crew/fasilitas + `internal_note`), tombol WhatsApp manual, konfirmasi status + penolakan `409 Conflict` & alasan pembatalan wajib dari `confirmed`.
+  - `test/features/admin/admin_packages_test.dart` — Validator foto `JPEG`/`PNG`/`WebP` `<= 5 MB`, daftar & filter aktif paket, arsip aman via dialog konfirmasi, form tambah/edit paket dengan integer Rupiah, dynamic reorderable features, upload `multipart/form-data` (`POST` + `_method=PATCH` pada edit), penanganan error `422` tanpa kehilangan gambar.
+  - `test/features/admin/admin_clients_and_profile_test.dart` — Daftar & detail klien read-only (pencarian, pagination, status summary, riwayat booking klik -> detail booking, WhatsApp launcher), `AdminProfileScreen`, edit profil, ubah password, & konfirmasi logout + pembersihan secure storage.
+  - `test/widget_test.dart` — Splash screen, Welcome, `CustomerShell` 4 menu, real `AdminShell` 5 menu & responsivitas tablet.
 
 ---
 
 ## 3. Pengujian Manual pada Android Emulator / Perangkat Fisik
 
-> **Catatan Jadwal (PHASE 8):** Manual live E2E testing menggunakan perangkat atau emulator Android terhadap server Laravel masih tertunda dan dijadwalkan untuk diverifikasi pada **PHASE 10** (seluruh 35 test terautomasi pada PHASE 8 lulus dengan adapter HTTP mock).
+> **Catatan Jadwal (PHASE 8 & PHASE 9):** Manual live E2E testing menggunakan perangkat atau emulator Android terhadap server Laravel masih tertunda dan dijadwalkan untuk diverifikasi pada **PHASE 10** (seluruh 56 test terautomasi pada PHASE 8 & PHASE 9 lulus dengan adapter HTTP mock).
 
 1. Jalankan backend Laravel agar menerima koneksi dari jaringan lokal / emulator:
    ```bash
@@ -83,3 +87,4 @@ Dokumen ini merangkum cara menjalankan seluruh suite pengujian pada backend Lara
    - Ajukan booking baru -> tinjau ringkasan -> konfirmasi dialog -> pastikan kode `WSN-...` muncul dan status awal `Menunggu Diproses`.
    - Buka **Booking Saya** -> buka detail booking -> cek timeline status dan tombol WhatsApp.
    - Uji **Edit Profil**, **Ubah Password**, dan **Keluar Akun**.
+   - Masuk sebagai akun **Admin**: verifikasi statistik & event pada Dashboard -> ubah status booking (termasuk uji konflik `409` pada tanggal terkonfirmasi) -> tambah/edit paket, atur urutan fasilitas, unggah foto `<= 5 MB`, dan arsipkan paket -> cek detail klien read-only dan riwayat booking -> uji edit profil, ubah password, dan logout admin.

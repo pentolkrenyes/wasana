@@ -28,14 +28,26 @@ class AppRoutes {
   // Admin protected paths
   static const String adminDashboard = '/admin/dashboard';
   static const String adminBookings = '/admin/bookings';
+  static const String adminBookingDetail = '/admin/bookings/:id';
   static const String adminPackages = '/admin/packages';
+  static const String adminPackageCreate = '/admin/packages/create';
+  static const String adminPackageDetail = '/admin/packages/:id';
+  static const String adminPackageEdit = '/admin/packages/:id/edit';
   static const String adminClients = '/admin/clients';
+  static const String adminClientDetail = '/admin/clients/:id';
   static const String adminProfile = '/admin/profile';
+  static const String adminProfileEdit = '/admin/profile/edit';
+  static const String adminChangePassword = '/admin/profile/change-password';
 
   static String packageDetailPath(int id) => '/packages/$id';
   static String myBookingDetailPath(int id) => '/my-bookings/$id';
   static String bookingCreatePath({int? packageId}) =>
       packageId != null ? '$bookingCreate?packageId=$packageId' : bookingCreate;
+
+  static String adminBookingDetailPath(int id) => '/admin/bookings/$id';
+  static String adminPackageDetailPath(int id) => '/admin/packages/$id';
+  static String adminPackageEditPath(int id) => '/admin/packages/$id/edit';
+  static String adminClientDetailPath(int id) => '/admin/clients/$id';
 
   static bool isAdminPath(String location) =>
       location == '/admin' || location.startsWith('/admin/');
