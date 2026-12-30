@@ -2,8 +2,10 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wasana_mobile/app/app_providers.dart';
 import 'package:wasana_mobile/core/config/app_config.dart';
 import 'package:wasana_mobile/core/errors/api_error_mapper.dart';
 import 'package:wasana_mobile/core/network/api_client.dart';
@@ -32,11 +34,59 @@ class _StubHttpAdapter implements HttpClientAdapter {
 
 void main() {
   group('AppConfig', () {
-    test('resolves configurable API_BASE_URL and environment defaults', () {
+    test(
+      'defaults to production https://api.wasana.web.id without dart-define',
+      () {
+        FlutterSecureStorage.setMockInitialValues(<String, String>{});
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+
+        expect(AppConfig.defaultApiBaseUrl, 'https://api.wasana.web.id');
+        expect(AppConfig.apiBaseUrl, 'https://api.wasana.web.id/api/v1');
+        expect(
+          container.read(apiBaseUrlProvider),
+          'https://api.wasana.web.id/api/v1',
+        );
+        expect(
+          container.read(apiClientProvider).rawDio.options.baseUrl,
+          'https://api.wasana.web.id/api/v1',
+        );
+        expect(
+          AppConfig.resolveBaseUrl(
+            env: AppEnvironment.development,
+            definedApiBaseUrl: '',
+            platform: TargetPlatform.android,
+            isWeb: false,
+          ),
+          'https://api.wasana.web.id/api/v1',
+        );
+        expect(
+          AppConfig.resolveBaseUrl(
+            env: AppEnvironment.development,
+            definedApiBaseUrl: '',
+            platform: TargetPlatform.iOS,
+            isWeb: false,
+          ),
+          'https://api.wasana.web.id/api/v1',
+        );
+        expect(
+          AppConfig.resolveBaseUrl(
+            env: AppEnvironment.production,
+            definedApiBaseUrl: '',
+            platform: TargetPlatform.android,
+            isWeb: false,
+            isRelease: true,
+          ),
+          'https://api.wasana.web.id/api/v1',
+        );
+      },
+    );
+
+    test('supports custom API_BASE_URL override without duplicating /api/v1 and rejects HTTP on production/release', () {
       expect(
         AppConfig.resolveBaseUrl(
           env: AppEnvironment.development,
-          definedApiBaseUrl: '',
+          definedApiBaseUrl: 'http://10.0.2.2:8000',
           platform: TargetPlatform.android,
           isWeb: false,
         ),
@@ -45,11 +95,11 @@ void main() {
       expect(
         AppConfig.resolveBaseUrl(
           env: AppEnvironment.development,
-          definedApiBaseUrl: '',
-          platform: TargetPlatform.iOS,
+          definedApiBaseUrl: 'http://192.168.1.10:8000/api/v1/',
+          platform: TargetPlatform.android,
           isWeb: false,
         ),
-        'http://127.0.0.1:8000/api/v1',
+        'http://192.168.1.10:8000/api/v1',
       );
       expect(
         AppConfig.resolveBaseUrl(
@@ -81,28 +131,9 @@ void main() {
       expect(
         () => AppConfig.resolveBaseUrl(
           env: AppEnvironment.production,
-          definedApiBaseUrl: '',
-          platform: TargetPlatform.android,
-          isWeb: false,
-        ),
-        throwsStateError,
-      );
-      expect(
-        () => AppConfig.resolveBaseUrl(
-          env: AppEnvironment.production,
           definedApiBaseUrl: 'http://api.wasana.id/api/v1',
           platform: TargetPlatform.android,
           isWeb: false,
-        ),
-        throwsStateError,
-      );
-      expect(
-        () => AppConfig.resolveBaseUrl(
-          env: AppEnvironment.development,
-          definedApiBaseUrl: '',
-          platform: TargetPlatform.android,
-          isWeb: false,
-          isRelease: true,
         ),
         throwsStateError,
       );

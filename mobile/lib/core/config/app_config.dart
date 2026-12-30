@@ -9,6 +9,8 @@ enum AppEnvironment { development, production }
 class AppConfig {
   const AppConfig._();
 
+  static const String defaultApiBaseUrl = 'https://api.wasana.web.id';
+
   static const String envName = String.fromEnvironment(
     'APP_ENV',
     defaultValue: 'development',
@@ -16,7 +18,7 @@ class AppConfig {
 
   static const String _definedApiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: '',
+    defaultValue: defaultApiBaseUrl,
   );
 
   static const String _definedUpdateManifestUrl = String.fromEnvironment(
@@ -45,10 +47,11 @@ class AppConfig {
 
   /// Base URL REST API (`/api/v1`).
   ///
-  /// - Android Emulator: `http://10.0.2.2:8000/api/v1`
-  /// - iOS Simulator / desktop / web: `http://127.0.0.1:8000/api/v1`
-  /// - Perangkat fisik / production: wajib `--dart-define=API_BASE_URL=...`
-  ///   (mendukung host root `https://api.wasana.web.id` maupun `/api/v1` tanpa duplikasi)
+  /// - Default (termasuk saat `flutter run` tanpa `--dart-define`):
+  ///   `https://api.wasana.web.id/api/v1`
+  /// - Dapat di-override melalui `--dart-define=API_BASE_URL=...` untuk
+  ///   development lokal atau testing (mis. `http://10.0.2.2:8000`)
+  /// - Mendukung host root maupun path `/api/v1` tanpa duplikasi prefix
   static String get apiBaseUrl => resolveBaseUrl(
     env: environment,
     definedApiBaseUrl: _definedApiBaseUrl,
@@ -66,38 +69,26 @@ class AppConfig {
     bool isRelease = false,
   }) {
     final trimmed = definedApiBaseUrl.trim();
-    if (trimmed.isNotEmpty) {
-      var normalized = trimmed.replaceFirst(RegExp(r'/+$'), '');
-      final uri = Uri.tryParse(normalized);
-
-      if (env == AppEnvironment.production || isRelease) {
-        if (uri == null ||
-            uri.scheme.toLowerCase() != 'https' ||
-            uri.host.isEmpty) {
-          throw StateError(
-            'API_BASE_URL pada mode release/production wajib menggunakan HTTPS.',
-          );
-        }
-      }
-
-      final cleanPath = (uri?.path ?? '').replaceFirst(RegExp(r'/+$'), '');
-      if (!cleanPath.endsWith('/api/v1')) {
-        normalized = '$normalized/api/v1';
-      }
-
-      return normalized;
-    }
+    final rawUrl = trimmed.isEmpty ? defaultApiBaseUrl : trimmed;
+    var normalized = rawUrl.replaceFirst(RegExp(r'/+$'), '');
+    final uri = Uri.tryParse(normalized);
 
     if (env == AppEnvironment.production || isRelease) {
-      throw StateError(
-        'API_BASE_URL wajib dikonfigurasi melalui --dart-define pada mode release/production.',
-      );
+      if (uri == null ||
+          uri.scheme.toLowerCase() != 'https' ||
+          uri.host.isEmpty) {
+        throw StateError(
+          'API_BASE_URL pada mode release/production wajib menggunakan HTTPS.',
+        );
+      }
     }
 
-    if (!isWeb && platform == TargetPlatform.android) {
-      return 'http://10.0.2.2:8000/api/v1';
+    final cleanPath = (uri?.path ?? '').replaceFirst(RegExp(r'/+$'), '');
+    if (!cleanPath.endsWith('/api/v1')) {
+      normalized = '$normalized/api/v1';
     }
-    return 'http://127.0.0.1:8000/api/v1';
+
+    return normalized;
   }
 
   /// URL manifest `version.json` untuk pemeriksaan pembaruan Direct APK.

@@ -124,13 +124,14 @@ Konfigurasi API base URL tersedia di `lib/core/config/app_config.dart` melalui `
 
 | Target | Perintah / Base URL |
 |---|---|
-| Android Emulator (default dev) | `http://10.0.2.2:8000/api/v1` |
-| iOS Simulator / Desktop dev | `http://127.0.0.1:8000/api/v1` |
+| Default (`flutter run` tanpa `--dart-define`) | `https://api.wasana.web.id/api/v1` |
+| Android Emulator (override backend lokal) | `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000` |
+| iOS Simulator / Desktop (override backend lokal) | `flutter run --dart-define=API_BASE_URL=http://127.0.0.1:8000` |
 | Perangkat fisik di LAN lokal | `flutter run --dart-define=API_BASE_URL=http://<IP-LAN-PC>:8000/api/v1` |
-| Production | `flutter build ... --dart-define=APP_ENV=production --dart-define=API_BASE_URL=https://<domain-api>/api/v1` |
+| Production / Release (`https://` wajib) | `flutter build ... --dart-define=APP_ENV=production --dart-define=API_BASE_URL=https://api.wasana.web.id` |
 
 Perintah harian pengembangan Flutter dari direktori `mobile/`:
-- **Jalankan aplikasi:** `flutter run` (atau tambahkan `--dart-define=API_BASE_URL=...`)
+- **Jalankan aplikasi (terhubung ke API production `https://api.wasana.web.id`):** `flutter run` (atau tambahkan `--dart-define=API_BASE_URL=...` bila menguji backend lokal)
 - **Format & static analysis:** `dart format .` dan `flutter analyze`
 - **Jalankan unit & widget tests:** `flutter test`
 - **Buat APK debug Android:** `flutter build apk --debug` (output di `mobile/build/app/outputs/flutter-apk/app-debug.apk`)

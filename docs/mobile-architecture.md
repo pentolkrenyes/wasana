@@ -121,10 +121,9 @@ mobile/
 ## 3. Konfigurasi API & Keamanan Jaringan
 
 - Base URL dibaca melalui `--dart-define=API_BASE_URL=...` dan `--dart-define=APP_ENV=development|production` di [app_config.dart](../mobile/lib/core/config/app_config.dart).
-- Default mode `development`:
-  - Android Emulator: `http://10.0.2.2:8000/api/v1`
-  - iOS Simulator / Desktop / Web: `http://127.0.0.1:8000/api/v1`
-- Pada mode `production` (`APP_ENV=production`), ketiadaan `API_BASE_URL` akan melempar `StateError` agar aplikasi tidak pernah menembak `localhost`.
+- Default (termasuk saat `flutter run` tanpa `--dart-define`) mengarah langsung ke **`https://api.wasana.web.id/api/v1`** dan tetap menormalisasi agar prefix `/api/v1` hanya ditambahkan satu kali.
+- Developer tetap dapat melakukan override ke backend lokal via `--dart-define=API_BASE_URL=http://10.0.2.2:8000` (Android Emulator) atau `http://127.0.0.1:8000` (iOS Simulator / Desktop / Web).
+- Pada mode `production` (`APP_ENV=production`) dan `--release`, protokol selain `https://` tetap ditolak dengan `StateError`.
 - Logging HTTP melalui `SafeLoggingInterceptor` hanya aktif ketika `!kReleaseMode && !AppConfig.isProduction` dan hanya mencetak method, path, serta status code (tidak pernah mencetak `Authorization` header, password, maupun token).
 - Pada respons `401` (di luar `/login` dan `/register`), `AuthTokenInterceptor` otomatis memanggil `onUnauthorized` untuk menghapus sesi dari `SecureStorageService`.
 - Request `POST` tidak memiliki mekanisme retry otomatis agar tidak berisiko mengirim pengajuan booking ganda.

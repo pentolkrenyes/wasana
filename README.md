@@ -69,8 +69,11 @@ php artisan serve --host=0.0.0.0 --port=8000
 cd mobile
 flutter pub get
 
-# Jalankan di Android Emulator (API lokal)
+# Jalankan di Android Emulator / perangkat (default terhubung ke https://api.wasana.web.id)
 flutter run
+
+# Override opsional ke backend Laravel lokal (Android Emulator)
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 
 # Build Android Release menuju production API (Direct APK)
 flutter build apk --release --dart-define=APP_ENV=production --dart-define=API_BASE_URL=https://api.wasana.web.id
