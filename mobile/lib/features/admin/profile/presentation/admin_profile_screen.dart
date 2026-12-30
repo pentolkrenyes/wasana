@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/network/api_exceptions.dart';
 import '../../../../core/routing/app_routes.dart';
+import '../../../../core/routing/navigation_back_provider.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/widgets/wasana_widgets.dart';
@@ -56,6 +57,7 @@ class _AdminProfileScreenState extends ConsumerState<AdminProfileScreen> {
     await ref.read(authSessionProvider.notifier).logout();
     if (mounted) {
       setState(() => _isLoggingOut = false);
+      ref.read(guestEnteredFromWelcomeProvider.notifier).clear();
       context.go(AppRoutes.welcome);
     }
   }

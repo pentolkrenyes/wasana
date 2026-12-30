@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/network/api_exceptions.dart';
 import '../../../../core/routing/app_routes.dart';
+import '../../../../core/routing/navigation_back_provider.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/whatsapp_launcher.dart';
@@ -82,7 +83,10 @@ class PackageDetailScreen extends ConsumerWidget {
                 title: 'Paket Tidak Tersedia',
                 message: 'Paket yang Anda pilih sudah nonaktif atau tidak ditemukan di sistem.',
                 actionLabel: 'Lihat Paket Aktif',
-                onAction: () => context.go(AppRoutes.packages),
+                onAction: () => navigateBackOrFallback(
+                  context,
+                  fallbackRoute: AppRoutes.packages,
+                ),
               );
             }
             final message = error is ApiException
@@ -100,7 +104,10 @@ class PackageDetailScreen extends ConsumerWidget {
                 title: 'Paket Tidak Tersedia',
                 message: 'Paket ini sedang tidak aktif sehingga tidak dapat dipilih untuk booking baru.',
                 actionLabel: 'Lihat Paket Aktif',
-                onAction: () => context.go(AppRoutes.packages),
+                onAction: () => navigateBackOrFallback(
+                  context,
+                  fallbackRoute: AppRoutes.packages,
+                ),
               );
             }
 

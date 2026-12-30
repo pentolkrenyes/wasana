@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/routing/app_routes.dart';
+import '../../../../core/routing/navigation_back_provider.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
@@ -58,7 +59,10 @@ class BookingSummaryScreen extends ConsumerWidget {
             title: 'Data Ringkasan Belum Tersedia',
             message: 'Silakan lengkapi formulir pemesanan terlebih dahulu sebelum meninjau ringkasan.',
             actionLabel: 'Isi Form Booking',
-            onAction: () => context.go(AppRoutes.bookingCreate),
+            onAction: () => navigateBackOrFallback(
+              context,
+              fallbackRoute: AppRoutes.bookingCreate,
+            ),
           ),
         ),
       );

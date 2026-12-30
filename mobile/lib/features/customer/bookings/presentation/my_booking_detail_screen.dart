@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/network/api_exceptions.dart';
 import '../../../../core/routing/app_routes.dart';
+import '../../../../core/routing/navigation_back_provider.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/date_formatter.dart';
@@ -58,7 +58,10 @@ class MyBookingDetailScreen extends ConsumerWidget {
             title: 'Booking Tidak Ditemukan',
             message: 'Data booking yang Anda cari tidak ditemukan.',
             actionLabel: 'Kembali ke Booking Saya',
-            onAction: () => context.go(AppRoutes.myBookings),
+            onAction: () => navigateBackOrFallback(
+              context,
+              fallbackRoute: AppRoutes.myBookings,
+            ),
           ),
         ),
       );
@@ -90,7 +93,10 @@ class MyBookingDetailScreen extends ConsumerWidget {
                         title: 'Booking Tidak Ditemukan',
                         message: 'Booking ini tidak tersedia atau tidak dimiliki oleh akun Anda.',
                         actionLabel: 'Kembali ke Booking Saya',
-                        onAction: () => context.go(AppRoutes.myBookings),
+                        onAction: () => navigateBackOrFallback(
+                          context,
+                          fallbackRoute: AppRoutes.myBookings,
+                        ),
                       ),
                     ),
                   ],

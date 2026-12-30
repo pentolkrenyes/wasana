@@ -1,17 +1,19 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/routing/app_routes.dart';
+import '../../../core/routing/navigation_back_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/wasana_widgets.dart';
 
 /// Halaman pembuka publik WASANA Mobile (`/welcome`).
-class WelcomeScreen extends StatelessWidget {
+class WelcomeScreen extends ConsumerWidget {
   const WelcomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -57,19 +59,24 @@ class WelcomeScreen extends StatelessWidget {
                         PrimaryButton(
                           label: 'Masuk Akun',
                           icon: Icons.login_rounded,
-                          onPressed: () => context.go(AppRoutes.login),
+                          onPressed: () => context.push(AppRoutes.login),
                         ),
                         const SizedBox(height: WasanaSpacing.sm),
                         OutlineButton(
                           label: 'Daftar Calon Pengantin',
                           icon: Icons.person_add_alt_1_outlined,
-                          onPressed: () => context.go(AppRoutes.register),
+                          onPressed: () => context.push(AppRoutes.register),
                         ),
                         const AppDivider(label: 'atau'),
                         SecondaryButton(
                           label: 'Jelajahi Layanan WASANA',
                           icon: Icons.explore_outlined,
-                          onPressed: () => context.go(AppRoutes.home),
+                          onPressed: () {
+                            ref
+                                .read(guestEnteredFromWelcomeProvider.notifier)
+                                .markFromWelcome();
+                            context.go(AppRoutes.home);
+                          },
                         ),
                         const SizedBox(height: WasanaSpacing.sm),
                         TextButton.icon(

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/wasana_wordmark.dart';
+import '../../../shared/widgets/shell_back_navigation_scope.dart';
 
 /// Navigation shell untuk Admin WASANA dengan 5 modul manajemen:
 /// Dashboard, Booking, Paket, Klien, dan Profil.
@@ -48,84 +49,87 @@ class AdminShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: WasanaTheme.adminTheme,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final isWide = constraints.maxWidth >= 720;
+    return ShellBackNavigationScope(
+      navigationShell: navigationShell,
+      child: Theme(
+        data: WasanaTheme.adminTheme,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isWide = constraints.maxWidth >= 720;
 
-          if (isWide) {
-            return Scaffold(
-              body: SafeArea(
-                child: Row(
-                  children: <Widget>[
-                    NavigationRail(
-                      selectedIndex: navigationShell.currentIndex,
-                      onDestinationSelected: _onSelectIndex,
-                      labelType: NavigationRailLabelType.all,
-                      leading: const Padding(
-                        padding: EdgeInsets.symmetric(
-                          vertical: WasanaSpacing.md,
-                          horizontal: WasanaSpacing.xs,
+            if (isWide) {
+              return Scaffold(
+                body: SafeArea(
+                  child: Row(
+                    children: <Widget>[
+                      NavigationRail(
+                        selectedIndex: navigationShell.currentIndex,
+                        onDestinationSelected: _onSelectIndex,
+                        labelType: NavigationRailLabelType.all,
+                        leading: const Padding(
+                          padding: EdgeInsets.symmetric(
+                            vertical: WasanaSpacing.md,
+                            horizontal: WasanaSpacing.xs,
+                          ),
+                          child: WasanaWordmark(
+                            tone: WasanaWordmarkTone.lightOnDark,
+                            showMonogram: false,
+                            showSubtitle: false,
+                            titleFontSize: 15,
+                          ),
                         ),
-                        child: WasanaWordmark(
-                          tone: WasanaWordmarkTone.lightOnDark,
-                          showMonogram: false,
-                          showSubtitle: false,
-                          titleFontSize: 15,
-                        ),
-                      ),
-                      destinations: _destinations
-                          .map(
-                            (item) => NavigationRailDestination(
-                              icon: Icon(item.icon),
-                              selectedIcon: Icon(
-                                item.selectedIcon,
-                                color: WasanaColors.champagneGold,
+                        destinations: _destinations
+                            .map(
+                              (item) => NavigationRailDestination(
+                                icon: Icon(item.icon),
+                                selectedIcon: Icon(
+                                  item.selectedIcon,
+                                  color: WasanaColors.champagneGold,
+                                ),
+                                label: Text(item.label),
                               ),
-                              label: Text(item.label),
-                            ),
-                          )
-                          .toList(growable: false),
+                            )
+                            .toList(growable: false),
+                      ),
+                      const VerticalDivider(width: 1),
+                      Expanded(child: navigationShell),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            return Scaffold(
+              body: navigationShell,
+              bottomNavigationBar: SafeArea(
+                top: false,
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(
+                    border: Border(
+                      top: BorderSide(color: WasanaColors.adminBorder),
                     ),
-                    const VerticalDivider(width: 1),
-                    Expanded(child: navigationShell),
-                  ],
+                  ),
+                  child: NavigationBar(
+                    selectedIndex: navigationShell.currentIndex,
+                    onDestinationSelected: _onSelectIndex,
+                    destinations: _destinations
+                        .map(
+                          (item) => NavigationDestination(
+                            icon: Icon(item.icon),
+                            selectedIcon: Icon(
+                              item.selectedIcon,
+                              color: WasanaColors.champagneGold,
+                            ),
+                            label: item.label,
+                          ),
+                        )
+                        .toList(growable: false),
+                  ),
                 ),
               ),
             );
-          }
-
-          return Scaffold(
-            body: navigationShell,
-            bottomNavigationBar: SafeArea(
-              top: false,
-              child: DecoratedBox(
-                decoration: const BoxDecoration(
-                  border: Border(
-                    top: BorderSide(color: WasanaColors.adminBorder),
-                  ),
-                ),
-                child: NavigationBar(
-                  selectedIndex: navigationShell.currentIndex,
-                  onDestinationSelected: _onSelectIndex,
-                  destinations: _destinations
-                      .map(
-                        (item) => NavigationDestination(
-                          icon: Icon(item.icon),
-                          selectedIcon: Icon(
-                            item.selectedIcon,
-                            color: WasanaColors.champagneGold,
-                          ),
-                          label: item.label,
-                        ),
-                      )
-                      .toList(growable: false),
-                ),
-              ),
-            ),
-          );
-        },
+          },
+        ),
       ),
     );
   }

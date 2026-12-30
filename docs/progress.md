@@ -4,8 +4,9 @@ Terakhir diperbarui: `2026-12-30` (`Asia/Jakarta`)
 
 ## Fase Aktif
 
-- **PHASE 13 — Android Build, Signing, dan Release Candidate** -> **IN PROGRESS (`Partially Completed`)**
-- Debug APK, Signed Release APK, & Signed Release AAB untuk `https://api.wasana.web.id` sudah selesai dibangun & diverifikasi tanda tangan/permission-nya; menunggu pemasangan & pengujian interaktif pada perangkat Android fisik `2312FPCA6G` (`INSTALL_FAILED_USER_RESTRICTED` saat layar perangkat `Dozing`).
+- **PHASE 13 — Android Build, Signing, dan Release Candidate** -> **`done`**
+- Seluruh acceptance criteria PHASE 13 terpenuhi: perbaikan navigasi tombol kembali Android 16 selesai, `flutter analyze` PASS, `63/63 flutter test` PASS, physical device integration test PASS pada Xiaomi `2312FPCA6G` <-> `https://api.wasana.web.id`, signed Release APK (`56.898.350` bytes) terpasang & teruji di Xiaomi `2312FPCA6G` (back navigation, customer login, customer packages, admin login, admin dashboard: OK), serta APK signing dan AAB signing (`55.472.304` bytes) terverifikasi.
+- Langkah fase berikutnya: **PHASE 14 — iOS Build dan App Store Preparation** (`pending`, belum dimulai).
 
 ## Status Seluruh Fase
 
@@ -24,7 +25,7 @@ Terakhir diperbarui: `2026-12-30` (`Asia/Jakarta`)
 | PHASE 10 | Integrasi End-to-End dan Quality Assurance | `done` | Live E2E di perangkat Android fisik `2312FPCA6G` <-> Laravel (`:8010`) <-> MySQL `wasana_test` lulus Skenario A–E; 3 bug integrasi diperbaiki; 44/44 backend SQLite & MySQL + Pint + 58/58 Flutter test + analyze + debug APK lulus |
 | PHASE 11 | Security, Performance, dan Production Readiness | `done` | Hardening CORS (`CORS_ALLOWED_ORIGINS`), Sanctum expiration (`SANCTUM_TOKEN_EXPIRATION` menit), `LOG_DAILY_DAYS=30`, exception `APP_DEBUG=false`, anti path traversal upload/image, validasi HTTPS production Flutter, backup-restore MySQL terisolasi, benchmark lokal bebas N+1, 51/51 backend (SQLite & MySQL) + Pint + 58/58 Flutter test + analyze + debug APK lulus |
 | PHASE 12 | Deployment Backend | `done` | Laravel API production aktif HTTPS di `https://api.wasana.web.id` (`https://api.wasana.web.id/api/v1/health` membalas `200 OK`, PHP `8.3.38`), DB production terhubung, auth/booking/idempotency/status update/logout terverifikasi |
-| PHASE 13 | Android Build, Signing, dan Release Candidate | `in_progress` | **Partially Completed:** Backup `wasana_prod_post_admin_20261230_010612.sql.gz` diamankan ke luar repo; `AppConfig` menormalisasi `https://api.wasana.web.id` tanpa duplikasi `/api/v1`; `flutter analyze` & `58/58 flutter test` lulus; Debug APK (`208.3 MB`), Signed Release APK (`54.2 MB`, `apksigner` SHA-256 valid), & Signed AAB (`52.8 MB`, `jarsigner` valid) selesai; **install ke perangkat fisik `2312FPCA6G` tertahan `INSTALL_FAILED_USER_RESTRICTED` karena layar perangkat `Dozing`** |
+| PHASE 13 | Android Build, Signing, dan Release Candidate | `done` | Backup `wasana_prod_post_admin_20261230_010612.sql.gz` diamankan ke luar repo; `AppConfig` menormalisasi `https://api.wasana.web.id` tanpa duplikasi `/api/v1`; perbaikan tombol kembali Android 16 (`PopScope`, `ShellBackNavigationScope`, `context.push` auth) lulus `flutter analyze`, `63/63 flutter test`, & live `integration_test/back_navigation_e2e_test.dart` pada Xiaomi `2312FPCA6G`; Signed Release APK (`56.898.350` bytes, `apksigner` SHA-256 valid) terpasang pada Xiaomi `2312FPCA6G` dan lulus uji akhir langsung (back navigation, customer login, customer packages, admin login, admin dashboard: OK); Signed AAB (`55.472.304` bytes, `jarsigner` valid) terverifikasi |
 | PHASE 14 | iOS Build dan App Store Preparation | `pending` | Terbatas pada Windows (butuh macOS/Xcode untuk build) |
 | PHASE 15 | Final Review, Handover, dan Definition of Done | `pending` | — |
 
@@ -118,7 +119,7 @@ Terakhir diperbarui: `2026-12-30` (`Asia/Jakarta`)
 - **Dokumentasi PHASE 11:**
   - Membuat [security-review.md](security-review.md), [performance-review.md](performance-review.md), [deployment.md](deployment.md), serta memperbarui [security.md](security.md) dan [progress.md](progress.md).
 
-## Perubahan Utama & Status (PHASE 13 — Partially Completed)
+## Perubahan Utama & Status (PHASE 13 — `done`)
 
 - **Keamanan Repository & Backup Database Production:**
   - Memindahkan file sensitif `wasana_prod_post_admin_20261230_010612.sql.gz` (`4.019` bytes) ke penyimpanan privat di luar repository (`C:\Users\USER\Documents\Alam\Kuliah\wasana-private-backups\wasana_prod_post_admin_20261230_010612.sql.gz`) dengan verifikasi SHA-256 identik serta menambahkan `*.sql` & `*.sql.gz` pada [.gitignore](../.gitignore).
@@ -126,17 +127,18 @@ Terakhir diperbarui: `2026-12-30` (`Asia/Jakarta`)
   - Memperbarui [app_config.dart](../mobile/lib/core/config/app_config.dart) agar normalisasi `--dart-define=API_BASE_URL` mendukung `https://api.wasana.web.id` maupun `https://api.wasana.web.id/api/v1` menjadi `https://api.wasana.web.id/api/v1` tanpa duplikasi, serta menegakkan `https://` pada mode `production` maupun `--release` (`kReleaseMode`), ditambah unit tests di [app_config_and_network_test.dart](../mobile/test/core/config/app_config_and_network_test.dart).
   - Mengonfigurasi release signing eksternal (`mobile/android/key.properties` / `WASANA_KEYSTORE_*`) pada [build.gradle.kts](../mobile/android/app/build.gradle.kts) yang menolak build release tanpa signing key valid; memperkuat [mobile/.gitignore](../mobile/.gitignore) (`key.properties`, `*.jks`, `*.keystore`).
   - Membuat keystore PKCS12 RSA-2048 (`wasana_upload`, SHA-256 `18:68:EA:75:D7:EF:02:1B:55:97:FB:E3:2B:35:A8:08:9A:6E:33:0B:A3:2A:28:10:DE:68:1F:2F:76:08:91:75`) beserta backup di luar repository (`C:\Users\USER\Documents\Alam\Kuliah\wasana-signing\` & `C:\Users\USER\Documents\Alam\Kuliah\wasana-private-backups\android-signing\`).
-- **Pengujian, Build Artifact, & Pengujian Perangkat:**
-  - `dart format lib test integration_test`: `119 files (0 changed)`; `flutter analyze`: `No issues found!`; `flutter test`: **`58/58 passed`**.
+- **Build Artifact Awal & Verifikasi Signing (Baseline `a7c41e1`):**
   - `flutter build apk --debug --dart-define=API_BASE_URL=https://api.wasana.web.id` -> `mobile/build/app/outputs/flutter-apk/app-debug.apk` (`208.337.828` bytes, exit `0`).
-  - `flutter build apk --release --dart-define=APP_ENV=production --dart-define=API_BASE_URL=https://api.wasana.web.id` -> `mobile/build/app/outputs/flutter-apk/app-release.apk` (`56.881.966` bytes / `54.2 MB`, exit `0`, terverifikasi `apksigner` v2 scheme & permission release minimal hanya `INTERNET` tanpa debuggable/cleartext).
-  - `flutter build appbundle --release --dart-define=APP_ENV=production --dart-define=API_BASE_URL=https://api.wasana.web.id` -> `mobile/build/app/outputs/bundle/release/app-release.aab` (`55.414.321` bytes / `52.8 MB`, exit `0`, terverifikasi `jarsigner -verify`).
-  - Pemasangan `app-release.apk` ke perangkat Android fisik `2312FPCA6G` (`qsvobutg4xwomjrk`) gagal dengan `INSTALL_FAILED_USER_RESTRICTED: Install canceled by user` karena layar perangkat dalam status `Dozing` (terkunci) sehingga konfirmasi USB install di HP belum dapat ditekan; uji interaktif Customer/Admin/Booking/Status/WhatsApp pada APK release belum dijalankan dan belum diizinkan membuat data percobaan ke DB production tanpa persetujuan/akun uji khusus.
+  - Pemasangan awal sempat tertahan `INSTALL_FAILED_USER_RESTRICTED` saat layar perangkat `Dozing`, kemudian terselesaikan setelah perbaikan navigasi & instalasi ulang pada perangkat aktif.
+- **Perbaikan Navigasi Tombol Kembali Android 16, Final Build, & Uji Perangkat Fisik:**
+  - Menambahkan [navigation_back_provider.dart](../mobile/lib/core/routing/navigation_back_provider.dart) (`guestEnteredFromWelcomeProvider`, `navigateBackOrFallback`) serta widget bersama [shell_back_navigation_scope.dart](../mobile/lib/shared/widgets/shell_back_navigation_scope.dart) (`PopScope` + riwayat tab berurutan hingga tab akar) pada [customer_shell.dart](../mobile/lib/features/customer/shell/customer_shell.dart) dan [admin_shell.dart](../mobile/lib/features/admin/shell/admin_shell.dart).
+  - Mengubah perpindahan rute auth di [welcome_screen.dart](../mobile/lib/features/welcome/presentation/welcome_screen.dart) (`context.push` + pencatatan asal tamu dari `/welcome`), menambahkan `PopScope` dan fallback aman pada [login_screen.dart](../mobile/lib/features/auth/presentation/login_screen.dart), [register_screen.dart](../mobile/lib/features/auth/presentation/register_screen.dart), [booking_success_screen.dart](../mobile/lib/features/customer/bookings/presentation/booking_success_screen.dart), serta fallback `navigateBackOrFallback` pada [booking_summary_screen.dart](../mobile/lib/features/customer/bookings/presentation/booking_summary_screen.dart), [my_booking_detail_screen.dart](../mobile/lib/features/customer/bookings/presentation/my_booking_detail_screen.dart), [package_detail_screen.dart](../mobile/lib/features/customer/packages/presentation/package_detail_screen.dart), [profile_screen.dart](../mobile/lib/features/customer/profile/presentation/profile_screen.dart), dan [admin_profile_screen.dart](../mobile/lib/features/admin/profile/presentation/admin_profile_screen.dart).
+  - Menambahkan regression test [back_navigation_test.dart](../mobile/test/core/routing/back_navigation_test.dart) (`TargetPlatform.android` memverifikasi `SystemNavigator.setFrameworkHandlesBack` & `SystemNavigator.pop`) serta [back_navigation_e2e_test.dart](../mobile/integration_test/back_navigation_e2e_test.dart).
+  - Memperbarui artefak rilis production (`https://api.wasana.web.id`): `app-release.apk` (`56.898.350` bytes / ~`54.3 MB`, `apksigner` SHA-256 valid, izin minimal hanya `INTERNET`) dan `app-release.aab` (`55.472.304` bytes / ~`52.9 MB`, `jarsigner -verify` valid).
+  - Hasil verifikasi final PHASE 13: `dart format` (`123 files`, `0 changed`), `flutter analyze` (`No issues found!`), `flutter test` (**63/63 PASS**), live physical device `integration_test/back_navigation_e2e_test.dart` pada Xiaomi `2312FPCA6G` <-> `https://api.wasana.web.id` (**PASS**), Release APK terpasang di Xiaomi `2312FPCA6G` (`Success`), dan uji akhir langsung oleh pengguna lulus (Back navigation: OK, Customer login: OK, Customer packages: OK, Admin login: OK, Admin dashboard: OK).
 - **Dokumentasi:**
   - Membuat [build-android.md](build-android.md) dan memperbarui [progress.md](progress.md).
 
-## Langkah Berikutnya (Menuntaskan PHASE 13 -> PHASE 14)
+## Langkah Berikutnya
 
-1. Buka kunci layar perangkat Android `2312FPCA6G` (`qsvobutg4xwomjrk`), pastikan **Install via USB** aktif di Developer Options, lalu pasang `mobile/build/app/outputs/flutter-apk/app-release.apk` dan setujui prompt instalasi di layar HP.
-2. Lakukan uji alur Customer & Admin (login, paket, detail, galeri, WhatsApp deep link, serta booking/status update hanya bila menggunakan akun/jadwal uji yang diizinkan pada production).
-3. Setelah uji perangkat fisik selesai, lanjutkan ke **PHASE 14 — iOS Build dan App Store Preparation** (persiapan konfigurasi source/dokumentasi iOS pada Windows; kompilasi IPA/Archive membutuhkan macOS/Xcode).
+1. Setelah checkpoint Git `phase-13-complete` terverifikasi, lanjutkan ke **PHASE 14 — iOS Build dan App Store Preparation** (persiapan konfigurasi source dan dokumentasi iOS pada Windows; kompilasi IPA/Archive membutuhkan macOS/Xcode).

@@ -96,14 +96,14 @@ flutter build apk --debug --dart-define=API_BASE_URL=https://api.wasana.web.id
 cd mobile
 flutter build apk --release --dart-define=APP_ENV=production --dart-define=API_BASE_URL=https://api.wasana.web.id
 ```
-- **Output:** `mobile/build/app/outputs/flutter-apk/app-release.apk` (`56.881.966` bytes / ~`54.2 MB` terverifikasi `apksigner` v2 scheme)
+- **Output:** `mobile/build/app/outputs/flutter-apk/app-release.apk` (`56.898.350` bytes / ~`54.3 MB` terverifikasi `apksigner` v2 scheme)
 
 ### 4.4 Build Signed Release AAB (Google Play Release Candidate)
 ```bash
 cd mobile
 flutter build appbundle --release --dart-define=APP_ENV=production --dart-define=API_BASE_URL=https://api.wasana.web.id
 ```
-- **Output:** `mobile/build/app/outputs/bundle/release/app-release.aab` (`55.414.321` bytes / ~`52.8 MB` terverifikasi `jarsigner -verify`)
+- **Output:** `mobile/build/app/outputs/bundle/release/app-release.aab` (`55.472.304` bytes / ~`52.9 MB` terverifikasi `jarsigner -verify`)
 
 *(Catatan: Untuk memverifikasi tanda tangan APK secara lokal, jalankan `apksigner.bat verify --verbose --print-certs build/app/outputs/flutter-apk/app-release.apk` dan `jarsigner -verify -certs build/app/outputs/bundle/release/app-release.aab`.)*
 

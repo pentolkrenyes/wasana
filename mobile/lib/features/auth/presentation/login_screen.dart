@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/api_exceptions.dart';
 import '../../../core/routing/app_routes.dart';
+import '../../../core/routing/navigation_back_provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/wasana_widgets.dart';
@@ -73,8 +74,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       }
 
       if (user.isAdmin) {
+        ref.read(guestEnteredFromWelcomeProvider.notifier).clear();
         context.go(AppRoutes.adminDashboard);
       } else {
+        ref.read(guestEnteredFromWelcomeProvider.notifier).clear();
         context.go(AppRoutes.home);
       }
     } on ApiException catch (error) {
@@ -104,129 +107,146 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Masuk Akun'),
-        leading: IconButton(
-          tooltip: 'Kembali ke Beranda',
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go(AppRoutes.home);
-            }
-          },
+    void handleBack() {
+      navigateBackOrFallback(context, fallbackRoute: AppRoutes.home);
+    }
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          handleBack();
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Masuk Akun'),
+          leading: IconButton(
+            tooltip: 'Kembali ke Beranda',
+            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: handleBack,
+          ),
         ),
-      ),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(WasanaSpacing.lg),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: WasanaSpacing.maxCompactWidth,
-              ),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    const WasanaWordmark(
-                      tone: WasanaWordmarkTone.darkOnLight,
-                      showMonogram: true,
-                      showSubtitle: true,
-                      titleFontSize: 28,
-                    ),
-                    const SizedBox(height: WasanaSpacing.xl),
-                    AppCard(
-                      padding: const EdgeInsets.all(WasanaSpacing.lg),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          Text(
-                            'Selamat Datang Kembali',
-                            style: theme.textTheme.headlineSmall,
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: WasanaSpacing.xxs),
-                          Text(
-                            'Masuk menggunakan nomor WhatsApp atau email akun WASANA Anda.',
-                            style: theme.textTheme.bodySmall,
-                            textAlign: TextAlign.center,
-                          ),
-                          if (widget.initialMessage != null &&
-                              widget.initialMessage!
-                                  .trim()
-                                  .isNotEmpty) ...<Widget>[
-                            const SizedBox(height: WasanaSpacing.md),
-                            _InlineFeedbackBanner(
-                              message: widget.initialMessage!,
-                              isSuccess: true,
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(WasanaSpacing.lg),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: WasanaSpacing.maxCompactWidth,
+                ),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      const WasanaWordmark(
+                        tone: WasanaWordmarkTone.darkOnLight,
+                        showMonogram: true,
+                        showSubtitle: true,
+                        titleFontSize: 28,
+                      ),
+                      const SizedBox(height: WasanaSpacing.xl),
+                      AppCard(
+                        padding: const EdgeInsets.all(WasanaSpacing.lg),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            Text(
+                              'Selamat Datang Kembali',
+                              style: theme.textTheme.headlineSmall,
+                              textAlign: TextAlign.center,
                             ),
-                          ],
-                          if (_errorMessage != null) ...<Widget>[
-                            const SizedBox(height: WasanaSpacing.md),
-                            _InlineFeedbackBanner(
-                              message: _errorMessage!,
-                              isSuccess: false,
+                            const SizedBox(height: WasanaSpacing.xxs),
+                            Text(
+                              'Masuk menggunakan nomor WhatsApp atau email akun WASANA Anda.',
+                              style: theme.textTheme.bodySmall,
+                              textAlign: TextAlign.center,
                             ),
-                          ],
-                          const SizedBox(height: WasanaSpacing.lg),
-                          AppTextField(
-                            controller: _identifierController,
-                            label: 'Nomor WhatsApp atau Email',
-                            hintText: '081234567890 atau nama@email.com',
-                            prefixIcon: Icons.alternate_email_rounded,
-                            keyboardType: TextInputType.emailAddress,
-                            textInputAction: TextInputAction.next,
-                            enabled: !_isSubmitting,
-                            errorText: _identifierFieldError,
-                            validator: _validateIdentifier,
-                          ),
-                          const SizedBox(height: WasanaSpacing.md),
-                          PasswordField(
-                            controller: _passwordController,
-                            label: 'Password',
-                            hintText: 'Masukkan password Anda',
-                            textInputAction: TextInputAction.done,
-                            enabled: !_isSubmitting,
-                            errorText: _passwordFieldError,
-                            validator: (value) =>
-                                Validators.requiredField(value, 'Password'),
-                            onFieldSubmitted: (_) => _submit(),
-                          ),
-                          const SizedBox(height: WasanaSpacing.lg),
-                          PrimaryButton(
-                            label: 'Masuk',
-                            icon: Icons.login_rounded,
-                            isLoading: _isSubmitting,
-                            onPressed: _submit,
-                          ),
-                          const AppDivider(label: 'atau'),
-                          OutlineButton(
-                            label: 'Daftar Akun Calon Pengantin',
-                            icon: Icons.person_add_alt_1_outlined,
-                            onPressed: _isSubmitting
-                                ? null
-                                : () => context.go(AppRoutes.register),
-                          ),
-                          const SizedBox(height: WasanaSpacing.sm),
-                          TextButton(
-                            onPressed: _isSubmitting
-                                ? null
-                                : () => context.go(AppRoutes.home),
-                            child: Text(
-                              'Jelajahi Layanan Tanpa Login',
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                color: WasanaColors.darkBrown,
+                            if (widget.initialMessage != null &&
+                                widget.initialMessage!
+                                    .trim()
+                                    .isNotEmpty) ...<Widget>[
+                              const SizedBox(height: WasanaSpacing.md),
+                              _InlineFeedbackBanner(
+                                message: widget.initialMessage!,
+                                isSuccess: true,
+                              ),
+                            ],
+                            if (_errorMessage != null) ...<Widget>[
+                              const SizedBox(height: WasanaSpacing.md),
+                              _InlineFeedbackBanner(
+                                message: _errorMessage!,
+                                isSuccess: false,
+                              ),
+                            ],
+                            const SizedBox(height: WasanaSpacing.lg),
+                            AppTextField(
+                              controller: _identifierController,
+                              label: 'Nomor WhatsApp atau Email',
+                              hintText: '081234567890 atau nama@email.com',
+                              prefixIcon: Icons.alternate_email_rounded,
+                              keyboardType: TextInputType.emailAddress,
+                              textInputAction: TextInputAction.next,
+                              enabled: !_isSubmitting,
+                              errorText: _identifierFieldError,
+                              validator: _validateIdentifier,
+                            ),
+                            const SizedBox(height: WasanaSpacing.md),
+                            PasswordField(
+                              controller: _passwordController,
+                              label: 'Password',
+                              hintText: 'Masukkan password Anda',
+                              textInputAction: TextInputAction.done,
+                              enabled: !_isSubmitting,
+                              errorText: _passwordFieldError,
+                              validator: (value) =>
+                                  Validators.requiredField(value, 'Password'),
+                              onFieldSubmitted: (_) => _submit(),
+                            ),
+                            const SizedBox(height: WasanaSpacing.lg),
+                            PrimaryButton(
+                              label: 'Masuk',
+                              icon: Icons.login_rounded,
+                              isLoading: _isSubmitting,
+                              onPressed: _submit,
+                            ),
+                            const AppDivider(label: 'atau'),
+                            OutlineButton(
+                              label: 'Daftar Akun Calon Pengantin',
+                              icon: Icons.person_add_alt_1_outlined,
+                              onPressed: _isSubmitting
+                                  ? null
+                                  : () => context.push(
+                                      AppRoutes.register,
+                                      extra: 'fromLogin',
+                                    ),
+                            ),
+                            const SizedBox(height: WasanaSpacing.sm),
+                            TextButton(
+                              onPressed: _isSubmitting
+                                  ? null
+                                  : () {
+                                      ref
+                                          .read(
+                                            guestEnteredFromWelcomeProvider
+                                                .notifier,
+                                          )
+                                          .markFromWelcome();
+                                      context.go(AppRoutes.home);
+                                    },
+                              child: Text(
+                                'Jelajahi Layanan Tanpa Login',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: WasanaColors.darkBrown,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

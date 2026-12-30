@@ -1,13 +1,18 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/routing/app_routes.dart';
+import '../../../core/routing/navigation_back_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/wasana_wordmark.dart';
+import '../../../shared/widgets/shell_back_navigation_scope.dart';
+import '../../auth/presentation/auth_session_provider.dart';
 
 /// Navigation shell utama untuk Customer / Calon Pengantin dengan 4 menu:
 /// Beranda, Paket, Booking Saya, dan Profil.
-class CustomerShell extends StatelessWidget {
+class CustomerShell extends ConsumerWidget {
   const CustomerShell({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
@@ -44,80 +49,96 @@ class CustomerShell extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final isTablet = constraints.maxWidth >= 720;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authSessionProvider);
+    final cameFromWelcome = ref.watch(guestEnteredFromWelcomeProvider);
+    final allowRootBackToWelcome =
+        !authState.isAuthenticated && cameFromWelcome;
 
-        if (isTablet) {
-          return Scaffold(
-            body: SafeArea(
-              child: Row(
-                children: <Widget>[
-                  NavigationRail(
-                    selectedIndex: navigationShell.currentIndex,
-                    onDestinationSelected: _onSelectIndex,
-                    labelType: NavigationRailLabelType.all,
-                    leading: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: WasanaSpacing.md),
-                      child: WasanaWordmark(
-                        tone: WasanaWordmarkTone.darkOnLight,
-                        showMonogram: false,
-                        showSubtitle: false,
-                        titleFontSize: 16,
+    return ShellBackNavigationScope(
+      navigationShell: navigationShell,
+      onRootBack: allowRootBackToWelcome
+          ? () {
+              ref.read(guestEnteredFromWelcomeProvider.notifier).clear();
+              context.go(AppRoutes.welcome);
+            }
+          : null,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isTablet = constraints.maxWidth >= 720;
+
+          if (isTablet) {
+            return Scaffold(
+              body: SafeArea(
+                child: Row(
+                  children: <Widget>[
+                    NavigationRail(
+                      selectedIndex: navigationShell.currentIndex,
+                      onDestinationSelected: _onSelectIndex,
+                      labelType: NavigationRailLabelType.all,
+                      leading: const Padding(
+                        padding: EdgeInsets.symmetric(
+                          vertical: WasanaSpacing.md,
+                        ),
+                        child: WasanaWordmark(
+                          tone: WasanaWordmarkTone.darkOnLight,
+                          showMonogram: false,
+                          showSubtitle: false,
+                          titleFontSize: 16,
+                        ),
                       ),
-                    ),
-                    destinations: _destinations
-                        .map(
-                          (item) => NavigationRailDestination(
-                            icon: Icon(item.icon),
-                            selectedIcon: Icon(
-                              item.selectedIcon,
-                              color: WasanaColors.champagneGold,
+                      destinations: _destinations
+                          .map(
+                            (item) => NavigationRailDestination(
+                              icon: Icon(item.icon),
+                              selectedIcon: Icon(
+                                item.selectedIcon,
+                                color: WasanaColors.champagneGold,
+                              ),
+                              label: Text(item.label),
                             ),
-                            label: Text(item.label),
-                          ),
-                        )
-                        .toList(growable: false),
+                          )
+                          .toList(growable: false),
+                    ),
+                    const VerticalDivider(width: 1),
+                    Expanded(child: navigationShell),
+                  ],
+                ),
+              ),
+            );
+          }
+
+          return Scaffold(
+            body: navigationShell,
+            bottomNavigationBar: SafeArea(
+              top: false,
+              child: DecoratedBox(
+                decoration: const BoxDecoration(
+                  border: Border(
+                    top: BorderSide(color: WasanaColors.borderSubtle),
                   ),
-                  const VerticalDivider(width: 1),
-                  Expanded(child: navigationShell),
-                ],
+                ),
+                child: NavigationBar(
+                  selectedIndex: navigationShell.currentIndex,
+                  onDestinationSelected: _onSelectIndex,
+                  destinations: _destinations
+                      .map(
+                        (item) => NavigationDestination(
+                          icon: Icon(item.icon),
+                          selectedIcon: Icon(
+                            item.selectedIcon,
+                            color: WasanaColors.champagneGold,
+                          ),
+                          label: item.label,
+                        ),
+                      )
+                      .toList(growable: false),
+                ),
               ),
             ),
           );
-        }
-
-        return Scaffold(
-          body: navigationShell,
-          bottomNavigationBar: SafeArea(
-            top: false,
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
-                border: Border(
-                  top: BorderSide(color: WasanaColors.borderSubtle),
-                ),
-              ),
-              child: NavigationBar(
-                selectedIndex: navigationShell.currentIndex,
-                onDestinationSelected: _onSelectIndex,
-                destinations: _destinations
-                    .map(
-                      (item) => NavigationDestination(
-                        icon: Icon(item.icon),
-                        selectedIcon: Icon(
-                          item.selectedIcon,
-                          color: WasanaColors.champagneGold,
-                        ),
-                        label: item.label,
-                      ),
-                    )
-                    .toList(growable: false),
-              ),
-            ),
-          ),
-        );
-      },
+        },
+      ),
     );
   }
 }
