@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/config/asset_config.dart';
 import '../../../../core/network/api_exceptions.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -39,10 +40,17 @@ class AdminDashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Row(
+        title: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            WasanaWordmark(
+            Image.asset(
+              AssetConfig.roundedIconAssetPath,
+              width: 28,
+              height: 28,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(width: WasanaSpacing.xs),
+            const WasanaWordmark(
               tone: WasanaWordmarkTone.lightOnDark,
               showMonogram: false,
               showSubtitle: false,

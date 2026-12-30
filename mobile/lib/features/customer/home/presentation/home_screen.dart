@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/config/asset_config.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/errors/api_error_mapper.dart';
 import '../../../../core/network/api_exceptions.dart';
@@ -57,7 +58,15 @@ class CustomerHomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Row(
+          mainAxisSize: MainAxisSize.min,
           children: <Widget>[
+            Image.asset(
+              AssetConfig.roundedIconAssetPath,
+              width: 28,
+              height: 28,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(width: WasanaSpacing.xs),
             Text(
               AppConstants.appName,
               style: theme.textTheme.titleLarge?.copyWith(

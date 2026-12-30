@@ -1,8 +1,9 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/config/asset_config.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/wasana_wordmark.dart';
 import '../../../shared/widgets/shell_back_navigation_scope.dart';
 
 /// Navigation shell untuk Admin WASANA dengan 5 modul manajemen:
@@ -66,16 +67,17 @@ class AdminShell extends StatelessWidget {
                         selectedIndex: navigationShell.currentIndex,
                         onDestinationSelected: _onSelectIndex,
                         labelType: NavigationRailLabelType.all,
-                        leading: const Padding(
-                          padding: EdgeInsets.symmetric(
+                        leading: Padding(
+                          padding: const EdgeInsets.symmetric(
                             vertical: WasanaSpacing.md,
                             horizontal: WasanaSpacing.xs,
                           ),
-                          child: WasanaWordmark(
-                            tone: WasanaWordmarkTone.lightOnDark,
-                            showMonogram: false,
-                            showSubtitle: false,
-                            titleFontSize: 15,
+                          child: Image.asset(
+                            AssetConfig.roundedIconAssetPath,
+                            width: 42,
+                            height: 42,
+                            fit: BoxFit.contain,
+                            semanticLabel: AppConstants.appName,
                           ),
                         ),
                         destinations: _destinations

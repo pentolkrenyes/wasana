@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wasana_mobile/app/app.dart';
 import 'package:wasana_mobile/app/app_providers.dart';
 import 'package:wasana_mobile/app/app_router.dart';
-import 'package:wasana_mobile/core/constants/app_constants.dart';
 import 'package:wasana_mobile/core/routing/app_routes.dart';
 import 'package:wasana_mobile/features/admin/bookings/presentation/admin_booking_providers.dart';
 import 'package:wasana_mobile/features/admin/clients/presentation/admin_client_providers.dart';
@@ -137,7 +136,7 @@ void main() {
   });
 
   testWidgets(
-    'Splash screen displays wordmark and navigates guest to Welcome',
+    'Splash screen displays official logo and navigates guest to Welcome',
     (tester) async {
       await tester.pumpWidget(
         ProviderScope(
@@ -149,12 +148,13 @@ void main() {
         ),
       );
 
-      expect(find.text(AppConstants.appName), findsOneWidget);
-      expect(find.text(AppConstants.tagline), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byKey(const Key('splash-official-logo')), findsOneWidget);
+      expect(find.byKey(const Key('splash-loading-dots')), findsOneWidget);
+      expect(find.text('Wedding Organizer'), findsNothing);
 
       await tester.pumpAndSettle();
 
+      expect(find.byKey(const Key('wasana-official-logo')), findsOneWidget);
       expect(find.text('Selamat Datang di WASANA'), findsOneWidget);
       expect(find.text('Jelajahi Layanan WASANA'), findsOneWidget);
 

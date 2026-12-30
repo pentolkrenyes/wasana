@@ -77,13 +77,17 @@ class AuthSessionNotifier extends Notifier<AuthSessionState> {
         state = AuthSessionState.authenticated(verifiedUser);
       } on ApiException catch (error) {
         if (error.isUnauthorized || error.statusCode == 403) {
-          await repository.clearLocalSession();
+          try {
+            await repository.clearLocalSession();
+          } catch (_) {}
           state = const AuthSessionState.unauthenticated();
         } else if ((error.isNetworkError || error.isTimeout) &&
             cachedUser != null) {
           state = AuthSessionState.authenticated(cachedUser);
         } else {
-          await repository.clearLocalSession();
+          try {
+            await repository.clearLocalSession();
+          } catch (_) {}
           state = const AuthSessionState.unauthenticated();
         }
       }

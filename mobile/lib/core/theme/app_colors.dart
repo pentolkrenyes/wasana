@@ -14,6 +14,11 @@ class WasanaColors {
   static const Color champagneGoldLight = Color(0xFFD2BE9C);
   static const Color champagneGoldSoft = Color(0xFFF3ECE0);
 
+  // Official Brand Logo Palette (Ikon & Splash Resmi)
+  static const Color brandCream = Color(0xFFF9F4EA);
+  static const Color brandDarkBrown = Color(0xFF4B2E1E);
+  static const Color brandGold = Color(0xFFC9A45C);
+
   // Customer Light Surfaces & Ink
   static const Color ivoryBackground = Color(0xFFF4EFE5);
   static const Color warmSurface = Color(0xFFFAF8F3);

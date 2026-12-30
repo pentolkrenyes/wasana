@@ -2,11 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/config/asset_config.dart';
+import '../../../core/constants/app_constants.dart';
 import '../../../core/routing/app_routes.dart';
 import '../../../core/routing/navigation_back_provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/widgets/wasana_wordmark.dart';
 import '../../../shared/widgets/shell_back_navigation_scope.dart';
 import '../../auth/presentation/auth_session_provider.dart';
 
@@ -76,15 +77,16 @@ class CustomerShell extends ConsumerWidget {
                       selectedIndex: navigationShell.currentIndex,
                       onDestinationSelected: _onSelectIndex,
                       labelType: NavigationRailLabelType.all,
-                      leading: const Padding(
-                        padding: EdgeInsets.symmetric(
+                      leading: Padding(
+                        padding: const EdgeInsets.symmetric(
                           vertical: WasanaSpacing.md,
                         ),
-                        child: WasanaWordmark(
-                          tone: WasanaWordmarkTone.darkOnLight,
-                          showMonogram: false,
-                          showSubtitle: false,
-                          titleFontSize: 16,
+                        child: Image.asset(
+                          AssetConfig.roundedIconAssetPath,
+                          width: 42,
+                          height: 42,
+                          fit: BoxFit.contain,
+                          semanticLabel: AppConstants.appName,
                         ),
                       ),
                       destinations: _destinations
