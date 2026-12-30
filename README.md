@@ -25,7 +25,7 @@ Aplikasi mobile resmi **WASANA Wedding Organizer** untuk membantu calon penganti
 
 ## Teknologi
 
-- **Mobile:** Flutter (`3.50.4`), Dart (`3.14.4`), Material 3, Riverpod (`3.5.0`), GoRouter (`18.2.1`), Dio (`5.12.0`), Flutter Secure Storage (`11.2.0`), `image_picker`, `url_launcher`, `intl`
+- **Mobile:** Flutter (`3.50.4`), Dart (`3.14.4`), Material 3, Riverpod (`3.5.0`), GoRouter (`18.2.1`), Dio (`5.12.0`), Flutter Secure Storage (`11.2.0`), `package_info_plus` (`10.2.2`), `image_picker`, `url_launcher`, `intl`
 - **Backend:** Laravel (`v13.49.0`), PHP (`8.3`), Laravel Sanctum (`v4.5.0`)
 - **Database:** MySQL / MariaDB (`8.0.30` lokal)
 - **Production API:** `https://api.wasana.web.id/api/v1` (AnymHost Laravel Hosting)
@@ -40,7 +40,9 @@ wasana app/
 ├── AGENTS.md           # Panduan utama arsitektur, aturan bisnis, & fase MVP
 ├── README.md           # Ringkasan & panduan cepat
 ├── .gitignore          # Aturan ignore .env, keystore, APK/AAB/IPA, & backup SQL
-├── docs/               # Dokumentasi lengkap, QA, build, handover, & roadmap
+├── docs/               # Dokumentasi lengkap, QA, build, handover, & Direct APK
+├── distribution/       # Paket website statis unduh Direct APK (wasana.web.id/download)
+├── scripts/            # Skrip verifikasi & staging rilis Direct APK
 ├── backend/            # Laravel 13 REST API (/api/v1)
 └── mobile/             # Flutter Mobile Application (Android & iOS)
 ```
@@ -70,9 +72,11 @@ flutter pub get
 # Jalankan di Android Emulator (API lokal)
 flutter run
 
-# Build Android Release menuju production API
+# Build Android Release menuju production API (Direct APK)
 flutter build apk --release --dart-define=APP_ENV=production --dart-define=API_BASE_URL=https://api.wasana.web.id
-flutter build appbundle --release --dart-define=APP_ENV=production --dart-define=API_BASE_URL=https://api.wasana.web.id
+
+# Verifikasi signing & staging wasana-<version>.apk + version.json (dari root repo)
+powershell -ExecutionPolicy Bypass -File ".\scripts\prepare-direct-apk-release.ps1" -SyncWebsiteManifest
 ```
 
 ---
@@ -99,7 +103,7 @@ flutter test --no-pub
 
 ## Dokumentasi Lengkap
 
-- **Panduan Utama & Serah Terima:** [AGENTS.md](AGENTS.md) · [docs/handover.md](docs/handover.md) · [docs/progress.md](docs/progress.md) · [docs/distribution-roadmap.md](docs/distribution-roadmap.md)
+- **Panduan Utama & Serah Terima:** [AGENTS.md](AGENTS.md) · [docs/handover.md](docs/handover.md) · [docs/progress.md](docs/progress.md) · [docs/distribution-roadmap.md](docs/distribution-roadmap.md) · [docs/direct-apk-distribution.md](docs/direct-apk-distribution.md)
 - **Arsitektur, Database, & API:** [docs/architecture.md](docs/architecture.md) · [docs/database.md](docs/database.md) · [docs/api.md](docs/api.md) · [docs/authentication.md](docs/authentication.md) · [docs/booking-workflow.md](docs/booking-workflow.md)
 - **Pengembangan & Pengujian:** [docs/environment-audit.md](docs/environment-audit.md) · [docs/development.md](docs/development.md) · [docs/testing.md](docs/testing.md) · [docs/security.md](docs/security.md) · [docs/security-review.md](docs/security-review.md) · [docs/performance-review.md](docs/performance-review.md)
 - **Deployment & Build:** [docs/deployment.md](docs/deployment.md) · [docs/anymhost-setup.md](docs/anymhost-setup.md) · [docs/anymhost-deployment.md](docs/anymhost-deployment.md) · [docs/build-android.md](docs/build-android.md) · [docs/build-ios.md](docs/build-ios.md) · [docs/branding-and-splash.md](docs/branding-and-splash.md)

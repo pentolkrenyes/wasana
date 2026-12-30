@@ -12,7 +12,7 @@ Dokumen ini merupakan panduan resmi build debug, release signing, produksi artif
 | Flutter / Dart | `Flutter 3.50.4` (`stable`) / `Dart 3.14.4` | SDK ^3.14.4 |
 | Application ID & Namespace | `com.wasana.wasana_mobile` | [build.gradle.kts](../mobile/android/app/build.gradle.kts), [MainActivity.kt](../mobile/android/app/src/main/kotlin/com/wasana/wasana_mobile/MainActivity.kt) |
 | Nama Aplikasi (Launcher Label) | `WASANA` | [AndroidManifest.xml](../mobile/android/app/src/main/AndroidManifest.xml) |
-| App Version | `1.0.0+1` (`versionName = 1.0.0`, `versionCode = 1`) | [pubspec.yaml](../mobile/pubspec.yaml), [local.properties](../mobile/android/local.properties) |
+| App Version | `1.0.1+2` (`versionName = 1.0.1`, `versionCode = 2`) | [pubspec.yaml](../mobile/pubspec.yaml), [local.properties](../mobile/android/local.properties) |
 | Android SDK | `minSdk = 24`, `compileSdk = 36`, `targetSdk = 36` | `FlutterExtension.kt` & [build.gradle.kts](../mobile/android/app/build.gradle.kts) |
 | NDK Version | `28.2.13676358` | `FlutterExtension.kt` & [build.gradle.kts](../mobile/android/app/build.gradle.kts) |
 | Gradle Wrapper | `9.5.0` (`gradle-9.5.0-all.zip`) | [gradle-wrapper.properties](../mobile/android/gradle/wrapper/gradle-wrapper.properties) |
@@ -49,7 +49,7 @@ Jika build release (`assembleRelease` / `bundleRelease`) dijalankan tanpa konfig
 - **Certificate SHA-256 Digest:** `18:68:EA:75:D7:EF:02:1B:55:97:FB:E3:2B:35:A8:08:9A:6E:33:0B:A3:2A:28:10:DE:68:1F:2F:76:08:91:75`
 
 > [!CAUTION]
-> **Keamanan Keystore:** Jangan pernah memasukkan file `.jks`, `.keystore`, `key.properties`, maupun password keystore ke Git, chat, atau log CI/CD publik. Kehilangan upload keystore dapat mencegah pembaruan aplikasi di Google Play kecuali dilakukan proses key reset dengan dukungan Google Play App Signing. Simpan salinan terenkripsi di luar mesin build utama (mis. password manager / cloud privat terenkripsi).
+> **Keamanan Keystore:** Jangan pernah memasukkan file `.jks`, `.keystore`, `key.properties`, maupun password keystore ke Git, chat, atau log CI/CD publik. Kehilangan signing keystore ini memaksa pengguna menghapus aplikasi lama sebelum dapat memasang pembaruan Direct APK. Simpan salinan terenkripsi di luar mesin build utama (mis. password manager / cloud privat terenkripsi).
 
 ### 3.2 Membuat Keystore Baru pada Mesin Lain (Contoh Template)
 Pastikan `storePassword` dan `keyPassword` bernilai sama untuk format `PKCS12`:
@@ -87,25 +87,23 @@ flutter test
 ### 4.2 Build Debug APK (Internal QA / Dev Device)
 ```bash
 cd mobile
-flutter build apk --debug --dart-define=API_BASE_URL=https://api.wasana.web.id
+flutter build apk --debug
 ```
-- **Output:** `mobile/build/app/outputs/flutter-apk/app-debug.apk` (`208.337.828` bytes terverifikasi)
+- **Output:** `mobile/build/app/outputs/flutter-apk/app-debug.apk` (`v1.0.1+2` terkompilasi bersih)
 
-### 4.3 Build Signed Release APK (Distribusi Langsung / QA Rilis)
+### 4.3 Build Signed Release APK (Distribusi Langsung `https://wasana.web.id/download/`)
 ```bash
 cd mobile
 flutter build apk --release --dart-define=APP_ENV=production --dart-define=API_BASE_URL=https://api.wasana.web.id
+cd ..
+powershell -ExecutionPolicy Bypass -File ".\scripts\prepare-direct-apk-release.ps1" -SyncWebsiteManifest
 ```
-- **Output:** `mobile/build/app/outputs/flutter-apk/app-release.apk` (`56.898.350` bytes / ~`54.3 MB` terverifikasi `apksigner` v2 scheme)
+- **Output:** `mobile/build/app/outputs/flutter-apk/app-release.apk` (`59.072.356` bytes / ~`56.3 MB`, tersalin ke `%USERPROFILE%\Documents\WASANA-Releases\wasana-1.0.1-2.apk`, SHA-256 `08003d06baa9a7314f27ad56520b6ccc10a617ca592dda43ad0efdea594c52af`, sertifikat penandatangan terverifikasi `18:68:EA:...`).
 
-### 4.4 Build Signed Release AAB (Google Play Release Candidate)
-```bash
-cd mobile
-flutter build appbundle --release --dart-define=APP_ENV=production --dart-define=API_BASE_URL=https://api.wasana.web.id
-```
-- **Output:** `mobile/build/app/outputs/bundle/release/app-release.aab` (`55.472.304` bytes / ~`52.9 MB` terverifikasi `jarsigner -verify`)
+### 4.4 Artefak Historis AAB (Opsional / Non-Distribusi)
+Sesuai keputusan pemilik proyek pada **PHASE 16**, distribusi resmi Android WASANA hanya menggunakan **Direct APK** di `https://wasana.web.id/download/` (tidak memakai Google Play Store). Perintah `flutter build appbundle --release ...` dan artefak `.aab` (`PHASE 13`–`15`) hanya dipertahankan sebagai referensi historis build, lihat [direct-apk-distribution.md](direct-apk-distribution.md).
 
-*(Catatan: Untuk memverifikasi tanda tangan APK secara lokal, jalankan `apksigner.bat verify --verbose --print-certs build/app/outputs/flutter-apk/app-release.apk` dan `jarsigner -verify -certs build/app/outputs/bundle/release/app-release.aab`.)*
+*(Catatan: Untuk memverifikasi tanda tangan APK secara lokal, jalankan `apksigner.bat verify --verbose --print-certs build/app/outputs/flutter-apk/app-release.apk`.)*
 
 ---
 

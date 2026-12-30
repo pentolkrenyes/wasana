@@ -12,6 +12,7 @@ import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/widgets/wasana_widgets.dart';
 import '../../../../shared/models/admin_dashboard_model.dart';
 import '../../../auth/presentation/auth_session_provider.dart';
+import '../../../update/presentation/widgets/update_available_banner.dart';
 import 'admin_dashboard_providers.dart';
 
 /// Dashboard eksekutif Admin WASANA terhubung ke `GET /api/v1/admin/dashboard`.
@@ -117,6 +118,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
+                        const UpdateAvailableBannerSlot(),
                         // A. Header sapaan admin
                         AppCard(
                           onTap: () => context.go(AppRoutes.adminProfile),

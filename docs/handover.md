@@ -31,7 +31,7 @@ Penjelasan arsitektur menyeluruh tersedia di [architecture.md](architecture.md) 
 | Lapisan | Teknologi & Versi Terverifikasi |
 |---|---|
 | Mobile Framework | Flutter `3.50.4` (`stable`), Dart `3.14.4` |
-| State, Routing, HTTP, Storage | `flutter_riverpod ^3.5.0`, `go_router ^18.2.1`, `dio ^5.12.0`, `flutter_secure_storage ^11.2.0`, `intl ^0.20.3`, `url_launcher ^6.3.3`, `image_picker ^1.2.4` |
+| State, Routing, HTTP, Storage | `flutter_riverpod ^3.5.0`, `go_router ^18.2.1`, `dio ^5.12.0`, `flutter_secure_storage ^11.2.0`, `package_info_plus ^10.2.2`, `intl ^0.20.3`, `url_launcher ^6.3.3`, `image_picker ^1.2.4` |
 | Backend | Laravel Framework `v13.49.0`, PHP `8.3` (`8.3.30` lokal, `8.3.38` server AnymHost), Laravel Sanctum `v4.5.0` |
 | Database | MySQL `8.0.30` (lokal/dev & `wasana_test`), MySQL/MariaDB cPanel (production) |
 | Hosting Backend | AnymHost Laravel Hosting Paket Competent (cPanel, LiteSpeed Enterprise, SSL, JetBackup) |
@@ -159,14 +159,15 @@ Panduan pengujian MySQL `wasana_test` dan Live E2E perangkat Android (`integrati
 
 Panduan lengkap beserta verifikasi signature tersedia di [build-android.md](build-android.md):
 
-- **Identifier & Versi:** Application ID `com.wasana.wasana_mobile`, Display Name `WASANA`, Version `1.0.0+1`.
-- **Perintah build rilis production (`https://api.wasana.web.id`):**
+- **Identifier & Versi:** Application ID `com.wasana.wasana_mobile`, Display Name `WASANA`, Version `1.0.1+2`.
+- **Perintah build & staging rilis Direct APK (`https://api.wasana.web.id`):**
   ```powershell
   cd mobile
   flutter build apk --release --dart-define=APP_ENV=production --dart-define=API_BASE_URL=https://api.wasana.web.id
-  flutter build appbundle --release --dart-define=APP_ENV=production --dart-define=API_BASE_URL=https://api.wasana.web.id
+  cd ..
+  powershell -ExecutionPolicy Bypass -File ".\scripts\prepare-direct-apk-release.ps1" -SyncWebsiteManifest
   ```
-- **Lokasi output:** `mobile/build/app/outputs/flutter-apk/app-release.apk` dan `mobile/build/app/outputs/bundle/release/app-release.aab` (di-ignore Git).
+- **Lokasi output & distribusi:** `mobile/build/app/outputs/flutter-apk/app-release.apk` (di-ignore Git) dan staging siap unggah di `%USERPROFILE%\Documents\WASANA-Releases\` untuk dipublikasikan ke `https://wasana.web.id/download/` (lihat [direct-apk-distribution.md](direct-apk-distribution.md)).
 
 ---
 
@@ -238,4 +239,4 @@ php artisan optimize
 
 1. Mulai selalu dari `AGENTS.md` dan [progress.md](progress.md) sebelum mengubah kode.
 2. Tambah fitur secara terpisah di branch kerja, buat test PHPUnit & Flutter terlebih dahulu, jaga aturan non-destruktif database (`migrate --force`, tanpa reset data live), dan verifikasi `pint --test`, `php artisan test`, `flutter analyze`, serta `flutter test`.
-3. Untuk merilis aplikasi ke teman-teman pengguna maupun publik dengan dukungan update versi teratur (**PHASE 16**), ikuti rencana bertahap pada [distribution-roadmap.md](distribution-roadmap.md).
+3. Untuk publikasi Direct APK dan pembaruan versi berkala (**PHASE 16**), ikuti runbook [direct-apk-distribution.md](direct-apk-distribution.md) serta [distribution-roadmap.md](distribution-roadmap.md).

@@ -5,6 +5,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/whatsapp_launcher.dart';
 import '../../../../core/widgets/wasana_widgets.dart';
+import '../../../update/presentation/app_update_providers.dart';
 import '../../home/presentation/public_content_providers.dart';
 
 /// Layar informasi kontak resmi WASANA (`/contact`).
@@ -113,12 +114,36 @@ class ContactScreen extends ConsumerWidget {
                             label: 'TikTok',
                             value: settings!.tiktok!,
                           ),
+                        const _ContactRow(
+                          icon: Icons.public_outlined,
+                          label: 'Halaman Unduh Resmi',
+                          value: AppConstants.officialDownloadPageUrl,
+                        ),
                         const SizedBox(height: WasanaSpacing.md),
                         PrimaryButton(
                           label: 'Chat via WhatsApp',
                           icon: Icons.chat_outlined,
                           onPressed: () =>
                               _openWhatsApp(context, ref, whatsappNumber),
+                        ),
+                        const SizedBox(height: WasanaSpacing.xs),
+                        OutlineButton(
+                          label: 'Buka Halaman Unduh WASANA',
+                          icon: Icons.open_in_new_rounded,
+                          onPressed: () async {
+                            final launched = await ref
+                                .read(appUpdateProvider.notifier)
+                                .launchReleasePage();
+                            if (!launched && context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Tidak dapat membuka browser pada perangkat ini.',
+                                  ),
+                                ),
+                              );
+                            }
+                          },
                         ),
                       ],
                     ),

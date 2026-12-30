@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unduh Aplikasi WASANA Android (APK Resmi)</title>
+  <meta name="description" content="Halaman unduh resmi aplikasi Android WASANA Wedding Organizer dalam format Direct APK dari wasana.web.id.">
+  <style>
+    :root {
+      --cream: #F9F4EA;
+      --ivory: #F4EFE5;
+      --surface: #FFFFFF;
+      --black: #100E0B;
+      --dark-brown: #4B2E1E;
+      --text-primary: #171411;
+      --text-muted: #6C6258;
+      --gold: #C9A45C;
+      --border: #E3D8C5;
+      --ok-bg: #EEF6EE;
+      --ok-text: #22543D;
+      --warn-bg: #FFF7EB;
+      --warn-text: #7A4B12;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--cream);
+      color: var(--text-primary);
+      line-height: 1.65;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px 26px;
+      box-shadow: 0 12px 32px rgba(75, 46, 30, 0.08);
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+    .hero-logo {
+      width: 108px;
+      height: 108px;
+      border-radius: 22px;
+      object-fit: contain;
+      border: 1px solid var(--border);
+      background: var(--cream);
+    }
+    .wordmark-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--dark-brown);
+      background: rgba(201, 164, 92, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1, h2, h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--dark-brown);
+      margin-top: 0;
+    }
+    h1 {
+      font-size: clamp(1.65rem, 3.2vw, 2.25rem);
+      margin-bottom: 8px;
+      line-height: 1.25;
+    }
+    .tagline {
+      margin: 0 0 18px;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--dark-brown);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 13px 22px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+    .btn-primary:hover { background: var(--black); }
+    .btn-primary[aria-disabled="true"] {
+      opacity: 0.55;
+      pointer-events: none;
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--cream);
+      color: var(--dark-brown);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      margin-top: 22px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin-top: 20px;
+      box-shadow: 0 6px 22px rgba(75, 46, 30, 0.05);
+    }
+    .grid-2 .card { margin-top: 0; }
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+    .meta-table th, .meta-table td {
+      text-align: left;
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--ivory);
+      vertical-align: top;
+    }
+    .meta-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+      width: 42%;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      word-break: break-all;
+      background: var(--ivory);
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: block;
+      margin-top: 6px;
+    }
+    .copy-btn {
+      margin-top: 8px;
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--dark-brown);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .status-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .status-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .faq-item + .faq-item {
+      border-top: 1px solid var(--ivory);
+      padding-top: 14px;
+      margin-top: 14px;
+    }
+    .faq-item h3 { font-size: 1.03rem; margin-bottom: 6px; }
+    .faq-item p { margin: 0; color: var(--text-muted); font-size: 0.94rem; }
+    .steps { padding-left: 20px; margin: 10px 0 0; }
+    .steps li + li { margin-top: 6px; }
+    footer {
+      margin-top: 36px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 640px) {
+      .hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .hero-logo { margin: 0 auto; }
+      .actions { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <img class="hero-logo" src="assets/wasana_icon_rounded.webp" alt="Logo resmi WASANA Wedding Organizer">
+      <div>
+        <span class="wordmark-tag">Distribusi Resmi Direct APK</span>
+        <h1>WASANA Mobile untuk Android</h1>
+        <p class="tagline">&ldquo;Wujudkan Momen, Ciptakan Kenangan, Percayakan pada Kami.&rdquo; Kelola konsultasi paket, booking acara pernikahan, dan koordinasi bersama tim WASANA dalam satu aplikasi.</p>
+        <div class="actions">
+          <a id="download-apk-btn" class="btn-primary" href="#status-panel" aria-disabled="true">Memuat Info Rilis...</a>
+          <a class="btn-secondary" href="how-to-install.html">Panduan Cara Pasang</a>
+        </div>
+      </div>
+    </section>
+
+    <div id="status-panel" class="grid-2">
+      <section class="card">
+        <div id="manifest-badge" class="status-pill status-warn">Memeriksa Manifest Rilis</div>
+        <h2>Informasi Versi Terbaru</h2>
+        <p id="manifest-fallback-note" style="color: var(--text-muted); font-size: 0.93rem;">
+          Mengambil metadata versi dari <code>version.json</code>...
+        </p>
+        <table class="meta-table" id="release-meta-table" hidden>
+          <tbody>
+            <tr><th>Versi Aplikasi</th><td id="meta-version">-</td></tr>
+            <tr><th>Tanggal Rilis</th><td id="meta-date">-</td></tr>
+            <tr><th>Ukuran APK</th><td id="meta-size">-</td></tr>
+            <tr><th>Minimal Android</th><td>Android 7.0 (API 24) ke atas</td></tr>
+            <tr><th>Package ID</th><td><code>com.wasana.wasana_mobile</code></td></tr>
+          </tbody>
+        </table>
+        <div id="sha-box" hidden>
+          <strong style="font-size: 0.88rem; color: var(--dark-brown);">Checksum SHA-256 APK:</strong>
+          <code id="meta-sha256" class="mono">-</code>
+          <button id="copy-sha-btn" type="button" class="copy-btn">Salin SHA-256</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Catatan Pembaruan</h2>
+        <ul id="release-notes-list" class="steps">
+          <li>Memuat catatan pembaruan resmi...</li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Ringkasan Cara Pasang Aman</h2>
+      <ol class="steps">
+        <li>Ketuk tombol <strong>Unduh WASANA APK</strong> di atas dan tunggu file selesai diunduh 100%.</li>
+        <li>Buka file <code>wasana-*.apk</code> dari notifikasi browser atau folder <em>Download</em>.</li>
+        <li>Jika diminta Android, aktifkan <strong>Izinkan dari sumber ini</strong> khusus untuk browser Anda, lalu setujui pemasangan di Android Package Installer.</li>
+        <li>Jika sudah memakai versi WASANA sebelumnya, langsung pasang di atas aplikasi lama agar data akun tetap tersimpan.</li>
+      </ol>
+      <p style="margin-top: 14px; margin-bottom: 0;">
+        Lihat detail lengkap di <a href="how-to-install.html">Panduan Cara Pasang APK WASANA</a>.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Pertanyaan Umum (FAQ)</h2>
+      <div class="faq-item">
+        <h3>1. Mengapa aplikasi WASANA diunduh lewat website, bukan Google Play Store?</h3>
+        <p>Pemilik WASANA mendistribusikan aplikasi Android secara resmi dan langsung melalui website <code>wasana.web.id</code> agar calon pengantin maupun tim internal dapat mengunduh rilis terverifikasi secara cepat.</p>
+      </div>
+      <div class="faq-item">
+        <h3>2. Apakah file APK ini aman dan resmi?</h3>
+        <p>Ya, selama diunduh langsung dari <code>https://wasana.web.id/download/</code>. Setiap APK ditandatangani kunci rilis resmi WASANA (<code>com.wasana.wasana_mobile</code>) dan dilengkapi checksum SHA-256 di halaman ini.</p>
+      </div>
+      <div class="faq-item">
+        <h3>3. Apakah data booking hilang saat memperbarui aplikasi?</h3>
+        <p>Tidak. Selama Anda memperbarui langsung tanpa menghapus aplikasi lama, sesi lokal dan seluruh data booking Anda di server tetap terjaga.</p>
+      </div>
+      <div class="faq-item">
+        <h3>4. Bagaimana cara mendapatkan notifikasi update berikutnya?</h3>
+        <p>Aplikasi WASANA memeriksa pembaruan otomatis secara aman setiap sesi dan menyediakan tombol <em>Periksa Pembaruan</em> di menu Profil.</p>
+      </div>
+      <div class="faq-item">
+        <h3>5. Mengapa muncul peringatan "File might be harmful" atau "Izinkan dari sumber ini"?</h3>
+        <p>Peringatan tersebut adalah mekanisme standar Android saat mengunduh file APK di luar toko aplikasi. Pastikan alamat URL tetap berada di <code>https://wasana.web.id</code> sebelum menyetujui pemasangan.</p>
+      </div>
+      <div class="faq-item">
+        <h3>6. Siapa yang bisa dihubungi jika terjadi kendala?</h3>
+        <p>Silakan hubungi admin WASANA Wedding Organizer melalui WhatsApp resmi <a href="https://wa.me/6285869757356" target="_blank" rel="noopener noreferrer">0858 6975 7356</a>.</p>
+      </div>
+    </section>
+
+    <noscript>
+      <div class="card">
+        <strong>JavaScript Nonaktif:</strong> Aktifkan JavaScript di browser Anda untuk melihat rincian versi terbaru dari <code>version.json</code>, atau hubungi WhatsApp WASANA di 0858 6975 7356.
+      </div>
+    </noscript>
+
+    <footer>
+      &copy; WASANA Wedding Organizer &bull; Situs Resmi Unduh APK: <strong>https://wasana.web.id/download/</strong> &bull; WhatsApp: 0858 6975 7356
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const btn = document.getElementById('download-apk-btn');
+      const badge = document.getElementById('manifest-badge');
+      const fallbackNote = document.getElementById('manifest-fallback-note');
+      const table = document.getElementById('release-meta-table');
+      const shaBox = document.getElementById('sha-box');
+      const notesList = document.getElementById('release-notes-list');
+      const copyBtn = document.getElementById('copy-sha-btn');
+
+      function showUnavailable(reason) {
+        badge.textContent = 'Manifest Rilis Belum Tersedia';
+        badge.className = 'status-pill status-warn';
+        fallbackNote.textContent = reason;
+        btn.textContent = 'APK Belum Tersedia';
+        btn.setAttribute('aria-disabled', 'true');
+        btn.setAttribute('href', 'https://wa.me/6285869757356');
+        notesList.innerHTML = '<li>Silakan hubungi WhatsApp resmi WASANA (0858 6975 7356) untuk tautan APK terbaru.</li>';
+      }
+
+      function formatSize(bytes) {
+        if (typeof bytes !== 'number' || bytes <= 0) return '-';
+        const mb = (bytes / (1024 * 1024)).toFixed(1).replace('.', ',');
+        return mb + ' MB (' + bytes.toLocaleString('id-ID') + ' byte)';
+      }
+
+      function formatDateWib(iso) {
+        const parsed = new Date(iso);
+        if (Number.isNaN(parsed.getTime())) return iso || '-';
+        return new Intl.DateTimeFormat('id-ID', {
+          dateStyle: 'long',
+          timeStyle: 'short',
+          timeZone: 'Asia/Jakarta'
+        }).format(parsed) + ' WIB';
+      }
+
+      fetch('version.json', { cache: 'no-store' })
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error('HTTP ' + response.status);
+          }
+          return response.json();
+        })
+        .then(function (manifest) {
+          if (
+            !manifest ||
+            manifest.package_name !== 'com.wasana.wasana_mobile' ||
+            typeof manifest.apk_url !== 'string' ||
+            !manifest.apk_url.startsWith('https://wasana.web.id/')
+          ) {
+            throw new Error('Invalid manifest');
+          }
+
+          badge.textContent = 'Rilis Resmi Terverifikasi';
+          badge.className = 'status-pill status-ok';
+          fallbackNote.hidden = true;
+          table.hidden = false;
+          shaBox.hidden = false;
+
+          document.getElementById('meta-version').textContent =
+            'v' + manifest.version_name + ' (Build ' + manifest.version_code + ')';
+          document.getElementById('meta-date').textContent = formatDateWib(manifest.released_at);
+          document.getElementById('meta-size').textContent = formatSize(manifest.size_bytes);
+          document.getElementById('meta-sha256').textContent = manifest.sha256 || '-';
+
+          btn.textContent = 'Unduh WASANA APK v' + manifest.version_name;
+          btn.setAttribute('href', manifest.apk_url);
+          btn.setAttribute('aria-disabled', 'false');
+
+          notesList.innerHTML = '';
+          const notes = Array.isArray(manifest.release_notes) ? manifest.release_notes : [];
+          if (notes.length === 0) {
+            notesList.innerHTML = '<li>Pembaruan stabilitas dan peningkatan kualitas aplikasi.</li>';
+          } else {
+            notes.forEach(function (note) {
+              const li = document.createElement('li');
+              li.textContent = note;
+              notesList.appendChild(li);
+            });
+          }
+
+          copyBtn.addEventListener('click', function () {
+            if (navigator.clipboard && manifest.sha256) {
+              navigator.clipboard.writeText(manifest.sha256).then(function () {
+                copyBtn.textContent = 'SHA-256 Tersalin';
+                setTimeout(function () { copyBtn.textContent = 'Salin SHA-256'; }, 2000);
+              });
+            }
+          });
+        })
+        .catch(function () {
+          showUnavailable(
+            'Berkas version.json belum tersedia atau sedang dalam pemeliharaan. Coba muat ulang beberapa saat lagi atau hubungi WhatsApp WASANA 0858 6975 7356.'
+          );
+        });
+    })();
+  </script>
+</body>
+</html>

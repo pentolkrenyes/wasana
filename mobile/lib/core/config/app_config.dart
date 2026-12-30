@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../constants/app_constants.dart';
+
 /// Konfigurasi environment aplikasi WASANA Mobile.
 enum AppEnvironment { development, production }
 
@@ -17,10 +19,16 @@ class AppConfig {
     defaultValue: '',
   );
 
+  static const String _definedUpdateManifestUrl = String.fromEnvironment(
+    'UPDATE_MANIFEST_URL',
+    defaultValue: '',
+  );
+
   /// Timeout jaringan default aplikasi.
   static const Duration connectTimeout = Duration(seconds: 15);
   static const Duration receiveTimeout = Duration(seconds: 20);
   static const Duration sendTimeout = Duration(seconds: 20);
+  static const Duration updateCheckTimeout = Duration(seconds: 8);
 
   static AppEnvironment get environment => parseEnvironment(envName);
 
@@ -90,5 +98,64 @@ class AppConfig {
       return 'http://10.0.2.2:8000/api/v1';
     }
     return 'http://127.0.0.1:8000/api/v1';
+  }
+
+  /// URL manifest `version.json` untuk pemeriksaan pembaruan Direct APK.
+  ///
+  /// Dapat di-override via `--dart-define=UPDATE_MANIFEST_URL=...` saat pengujian.
+  static String get updateManifestUrl => resolveUpdateManifestUrl(
+    env: environment,
+    definedManifestUrl: _definedUpdateManifestUrl,
+    isRelease: kReleaseMode,
+  );
+
+  /// Resolver murni untuk URL manifest update agar aman dan mudah diuji.
+  static String resolveUpdateManifestUrl({
+    required AppEnvironment env,
+    required String definedManifestUrl,
+    bool isRelease = false,
+  }) {
+    final trimmed = definedManifestUrl.trim();
+    if (trimmed.isEmpty) {
+      return AppConstants.defaultUpdateManifestUrl;
+    }
+
+    final uri = Uri.tryParse(trimmed);
+    if (uri == null || uri.host.isEmpty) {
+      throw StateError('UPDATE_MANIFEST_URL tidak valid.');
+    }
+
+    if (env == AppEnvironment.production || isRelease) {
+      if (uri.scheme.toLowerCase() != 'https' ||
+          !isOfficialUpdateHost(uri.host)) {
+        throw StateError(
+          'UPDATE_MANIFEST_URL pada mode release/production wajib HTTPS pada domain resmi wasana.web.id.',
+        );
+      }
+    }
+
+    return trimmed;
+  }
+
+  /// Memvalidasi apakah host URL pembaruan termasuk domain resmi WASANA.
+  static bool isOfficialUpdateHost(String host) {
+    final normalized = host.trim().toLowerCase();
+    return normalized == AppConstants.officialWebsiteHost;
+  }
+
+  /// Memvalidasi apakah URL APK / halaman unduh berasal dari sumber HTTPS resmi WASANA.
+  static bool isTrustedOfficialUpdateUri(
+    Uri? uri, {
+    bool requireApkExt = false,
+  }) {
+    if (uri == null ||
+        uri.scheme.toLowerCase() != 'https' ||
+        !isOfficialUpdateHost(uri.host)) {
+      return false;
+    }
+    if (requireApkExt && !uri.path.toLowerCase().endsWith('.apk')) {
+      return false;
+    }
+    return true;
   }
 }

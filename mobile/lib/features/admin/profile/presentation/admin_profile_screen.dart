@@ -10,6 +10,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/widgets/wasana_widgets.dart';
 import '../../../auth/presentation/auth_session_provider.dart';
+import '../../../update/presentation/widgets/update_settings_section.dart';
 
 /// Halaman Profil Admin (`GET /api/v1/profile`, edit profil, ubah password, logout).
 class AdminProfileScreen extends ConsumerStatefulWidget {
@@ -213,6 +214,8 @@ class _AdminProfileScreenState extends ConsumerState<AdminProfileScreen> {
                         ],
                       ),
                     ),
+                    const SizedBox(height: WasanaSpacing.md),
+                    const UpdateSettingsSection(),
                     const SizedBox(height: WasanaSpacing.lg),
                     OutlineButton(
                       label: 'Keluar Akun Admin',

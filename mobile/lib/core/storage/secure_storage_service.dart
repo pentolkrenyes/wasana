@@ -14,6 +14,7 @@ class SecureStorageService {
 
   static const String _tokenKey = 'wasana_access_token';
   static const String _userKey = 'wasana_auth_user';
+  static const String _updateLastCheckedKey = 'wasana_update_last_checked_at';
 
   final FlutterSecureStorage _storage;
 
@@ -68,5 +69,28 @@ class SecureStorageService {
       _storage.delete(key: _tokenKey),
       _storage.delete(key: _userKey),
     ]);
+  }
+
+  Future<DateTime?> readUpdateLastCheckedAt() async {
+    try {
+      final raw = await _storage.read(key: _updateLastCheckedKey);
+      if (raw == null || raw.trim().isEmpty) {
+        return null;
+      }
+      return DateTime.tryParse(raw.trim());
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> writeUpdateLastCheckedAt(DateTime timestamp) async {
+    try {
+      await _storage.write(
+        key: _updateLastCheckedKey,
+        value: timestamp.toIso8601String(),
+      );
+    } catch (_) {
+      // Jangan mengganggu alur aplikasi bila storage sementara gagal menulis metadata waktu cek.
+    }
   }
 }

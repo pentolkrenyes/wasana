@@ -13,6 +13,7 @@ import '../../../../core/widgets/wasana_widgets.dart';
 import '../../../../shared/models/app_settings_model.dart';
 import '../../../../shared/models/gallery_item_model.dart';
 import '../../../auth/presentation/auth_session_provider.dart';
+import '../../../update/presentation/widgets/update_available_banner.dart';
 import '../data/public_content_repository.dart';
 import 'public_content_providers.dart';
 
@@ -149,6 +150,7 @@ class _HomeContentBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
+              const UpdateAvailableBannerSlot(),
               Text(
                 customerName != null && customerName!.trim().isNotEmpty
                     ? 'Halo, $customerName'
