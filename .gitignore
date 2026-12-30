@@ -27,6 +27,8 @@ mobile/.env.*
 *.p12
 *.cer
 *.mobileprovision
+*.ipa
+*.xcarchive/
 key.properties
 android/key.properties
 mobile/android/key.properties

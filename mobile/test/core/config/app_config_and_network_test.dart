@@ -126,6 +126,35 @@ void main() {
         ),
         'https://api.wasana.web.id/api/v1',
       );
+      expect(
+        AppConfig.resolveBaseUrl(
+          env: AppEnvironment.production,
+          definedApiBaseUrl: 'https://api.wasana.web.id',
+          platform: TargetPlatform.iOS,
+          isWeb: false,
+          isRelease: true,
+        ),
+        'https://api.wasana.web.id/api/v1',
+      );
+      expect(
+        AppConfig.resolveBaseUrl(
+          env: AppEnvironment.production,
+          definedApiBaseUrl: 'https://api.wasana.web.id/api/v1',
+          platform: TargetPlatform.iOS,
+          isWeb: false,
+          isRelease: true,
+        ),
+        'https://api.wasana.web.id/api/v1',
+      );
+      expect(
+        () => AppConfig.resolveBaseUrl(
+          env: AppEnvironment.production,
+          definedApiBaseUrl: 'http://api.wasana.web.id',
+          platform: TargetPlatform.iOS,
+          isWeb: false,
+        ),
+        throwsStateError,
+      );
     });
   });
 

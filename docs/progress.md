@@ -4,9 +4,9 @@ Terakhir diperbarui: `2026-12-30` (`Asia/Jakarta`)
 
 ## Fase Aktif
 
-- **PHASE 13 — Android Build, Signing, dan Release Candidate** -> **`done`**
-- Seluruh acceptance criteria PHASE 13 terpenuhi: perbaikan navigasi tombol kembali Android 16 selesai, `flutter analyze` PASS, `63/63 flutter test` PASS, physical device integration test PASS pada Xiaomi `2312FPCA6G` <-> `https://api.wasana.web.id`, signed Release APK (`56.898.350` bytes) terpasang & teruji di Xiaomi `2312FPCA6G` (back navigation, customer login, customer packages, admin login, admin dashboard: OK), serta APK signing dan AAB signing (`55.472.304` bytes) terverifikasi.
-- Langkah fase berikutnya: **PHASE 14 — iOS Build dan App Store Preparation** (`pending`, belum dimulai).
+- **PHASE 14 — iOS Build dan App Store Preparation** -> **IN PROGRESS (`Partially Completed` — Build & Signing `Blocked`)**
+- Audit menyeluruh konfigurasi `mobile/ios/`, penambahan `ITSAppUsesNonExemptEncryption=false` di [Info.plist](../mobile/ios/Runner/Info.plist), pengamanan `.gitignore` untuk `*.ipa` & `*.xcarchive/`, unit test `TargetPlatform.iOS` pada [app_config_and_network_test.dart](../mobile/test/core/config/app_config_and_network_test.dart), `flutter analyze` (`No issues found`), `63/63 flutter test`, serta dokumentasi [build-ios.md](build-ios.md) telah selesai pada host Windows 11.
+- **Blocker:** Build Simulator/Archive/IPA, CocoaPods/Xcode, dan uji iPhone belum dapat dilakukan karena host saat ini Windows 11, Mac pemilik proyek (MacBook Pro 2015, 16 GB RAM, 128 GB SSD) hanya mendukung resmi hingga macOS Monterey sedangkan App Store Connect sejak April 2026 mewajibkan Xcode 26+ (macOS Sequoia 15.6+), serta belum tersedia Apple Developer Account & iPhone fisik.
 
 ## Status Seluruh Fase
 
@@ -26,7 +26,7 @@ Terakhir diperbarui: `2026-12-30` (`Asia/Jakarta`)
 | PHASE 11 | Security, Performance, dan Production Readiness | `done` | Hardening CORS (`CORS_ALLOWED_ORIGINS`), Sanctum expiration (`SANCTUM_TOKEN_EXPIRATION` menit), `LOG_DAILY_DAYS=30`, exception `APP_DEBUG=false`, anti path traversal upload/image, validasi HTTPS production Flutter, backup-restore MySQL terisolasi, benchmark lokal bebas N+1, 51/51 backend (SQLite & MySQL) + Pint + 58/58 Flutter test + analyze + debug APK lulus |
 | PHASE 12 | Deployment Backend | `done` | Laravel API production aktif HTTPS di `https://api.wasana.web.id` (`https://api.wasana.web.id/api/v1/health` membalas `200 OK`, PHP `8.3.38`), DB production terhubung, auth/booking/idempotency/status update/logout terverifikasi |
 | PHASE 13 | Android Build, Signing, dan Release Candidate | `done` | Backup `wasana_prod_post_admin_20261230_010612.sql.gz` diamankan ke luar repo; `AppConfig` menormalisasi `https://api.wasana.web.id` tanpa duplikasi `/api/v1`; perbaikan tombol kembali Android 16 (`PopScope`, `ShellBackNavigationScope`, `context.push` auth) lulus `flutter analyze`, `63/63 flutter test`, & live `integration_test/back_navigation_e2e_test.dart` pada Xiaomi `2312FPCA6G`; Signed Release APK (`56.898.350` bytes, `apksigner` SHA-256 valid) terpasang pada Xiaomi `2312FPCA6G` dan lulus uji akhir langsung (back navigation, customer login, customer packages, admin login, admin dashboard: OK); Signed AAB (`55.472.304` bytes, `jarsigner` valid) terverifikasi |
-| PHASE 14 | iOS Build dan App Store Preparation | `pending` | Terbatas pada Windows (butuh macOS/Xcode untuk build) |
+| PHASE 14 | iOS Build dan App Store Preparation | `in_progress` | **Partially Completed (`Blocked` pada Build/Signing):** Audit `mobile/ios/` (SPM `FlutterGeneratedPluginSwiftPackage`, `com.wasana.wasanaMobile`, `WASANA`, iOS `15.0`), penambahan `ITSAppUsesNonExemptEncryption=false` di `Info.plist`, audit permission (`NSPhotoLibraryUsageDescription` saja, WhatsApp via `https://wa.me`), `*.ipa`/`*.xcarchive/` di `.gitignore`, `flutter analyze` + `63/63 flutter test` PASS, & [build-ios.md](build-ios.md) lengkap + checklist App Store Connect; **build Simulator/Archive/IPA & uji iPhone diblokir ketiadaan macOS Sequoia 15.6+/Xcode 26+, Apple Developer Account, serta ketidakkompatibelan resmi MacBook Pro 2015 (maks Monterey)** |
 | PHASE 15 | Final Review, Handover, dan Definition of Done | `pending` | — |
 
 ## Perubahan Utama (PHASE 8)
@@ -139,6 +139,25 @@ Terakhir diperbarui: `2026-12-30` (`Asia/Jakarta`)
 - **Dokumentasi:**
   - Membuat [build-android.md](build-android.md) dan memperbarui [progress.md](progress.md).
 
+## Perubahan Utama & Status (PHASE 14 — `Partially Completed` / `Blocked` pada Build & Signing)
+
+- **Audit Lingkungan & Kompatibilitas Apple:**
+  - Host kerja aktif: **Windows 11** (`Flutter 3.50.4`, `Dart 3.14.4`). Tidak ada macOS, Xcode, maupun CocoaPods pada lingkungan ini.
+  - Perangkat Mac yang pernah dicatat pemilik proyek (**MacBook Pro 2015, 16 GB RAM, 128 GB SSD**) hanya kompatibel resmi hingga **macOS Monterey (12)**, sedangkan persyaratan Apple App Store Connect mulai **28 April 2026** mewajibkan **Xcode 26+** / **iOS 26 SDK+** yang memerlukan minimal **macOS Sequoia 15.6+** (atau macOS Tahoe 26.2+ untuk Xcode 26.4+), serta kapasitas SSD 128 GB tidak mencukupi untuk Xcode modern beserta Simulator/DerivedData.
+- **Audit & Penyempurnaan Source Configuration iOS:**
+  - Memverifikasi proyek iOS di `mobile/ios/`: menggunakan **Swift Package Manager (`FlutterGeneratedPluginSwiftPackage`, `swift-tools-version: 5.9`, `.iOS("15.0")`)** tanpa `Podfile`, `PRODUCT_BUNDLE_IDENTIFIER = com.wasana.wasanaMobile` (`com.wasana.wasanaMobile.RunnerTests` untuk test target), `CFBundleDisplayName = WASANA`, `IPHONEOS_DEPLOYMENT_TARGET = 15.0`, `TARGETED_DEVICE_FAMILY = "1,2"`, `CODE_SIGN_STYLE = Automatic` (belum ada `DEVELOPMENT_TEAM` / Apple Developer Account).
+  - Menambahkan `<key>ITSAppUsesNonExemptEncryption</key><false/>` pada [Info.plist](../mobile/ios/Runner/Info.plist) untuk kepatuhan Export Compliance standar HTTPS/Keychain tanpa dialog manual App Store Connect, serta mempertahankan `NSPhotoLibraryUsageDescription` dan ATS ketat (tanpa `NSAllowsArbitraryLoads`).
+  - Memverifikasi aset iOS: `Icon-App-1024x1024@1x.png` (`1024x1024` `Format24bppRgb` bebas alpha) & `LaunchImage.png` (`1x1`) masih berupa placeholder default Flutter — didokumentasikan agar aset logo resmi WASANA diserahkan sebelum distribusi App Store.
+  - Menambahkan `*.ipa` dan `*.xcarchive/` pada [.gitignore](../.gitignore) dan memperluas unit test `TargetPlatform.iOS` pada [app_config_and_network_test.dart](../mobile/test/core/config/app_config_and_network_test.dart).
+- **Verifikasi Pengujian (Windows Host):**
+  - `dart format lib test integration_test`: `123 files (0 changed)`.
+  - `flutter analyze --no-pub`: `No issues found!`.
+  - `flutter test --no-pub`: **`63/63 PASS`**.
+  - Build iOS Simulator, Archive/IPA, CocoaPods (`pod --version`), dan pengujian iPhone fisik: **Not Run / Blocked** (butuh macOS Sequoia 15.6+ + Xcode 26+ dan Apple Developer Account).
+- **Dokumentasi:**
+  - Membuat [build-ios.md](build-ios.md) (16 poin termasuk persiapan App Store Connect, troubleshooting, serta opsi Mac kompatibel / macOS CI cloud build) dan memperbarui [progress.md](progress.md).
+
 ## Langkah Berikutnya
 
-1. Setelah checkpoint Git `phase-13-complete` terverifikasi, lanjutkan ke **PHASE 14 — iOS Build dan App Store Preparation** (persiapan konfigurasi source dan dokumentasi iOS pada Windows; kompilasi IPA/Archive membutuhkan macOS/Xcode).
+1. Putuskan alternatif build iOS yang disetujui pemilik proyek: gunakan Mac yang kompatibel **macOS Sequoia 15.6+ / Tahoe** dengan **Xcode 26+** atau layanan macOS CI/cloud build yang disetujui, serta siapkan **Apple Developer Account**, aset resmi **App Icon `1024x1024` RGB opaque & Launch Screen**, dan URL **Privacy Policy & Support**.
+2. Jalankan audit `sw_vers` / `xcodebuild -version` / `pod --version` serta build Simulator & Archive/IPA sesuai panduan [build-ios.md](build-ios.md), lalu uji langsung di iPhone sebelum mengaktifkan atau melanjutkan ke **PHASE 15**.

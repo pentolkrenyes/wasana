@@ -49,6 +49,8 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Digunakan oleh admin WASANA untuk memilih foto paket layanan dari galeri.</string>
 	<key>UILaunchStoryboardName</key>
