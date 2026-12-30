@@ -1,6 +1,6 @@
 # WASANA Mobile
 
-Aplikasi mobile resmi **WASANA Wedding Organizer** untuk membantu calon pengantin mengenal layanan, memilih paket pernikahan, dan melakukan pemesanan, sekaligus membantu admin mengelola booking, paket, dan data klien.
+Aplikasi mobile resmi **WASANA Wedding Organizer** untuk membantu calon pengantin mengenal layanan, memilih paket pernikahan, dan mengajukan pemesanan, sekaligus membantu admin mengelola booking, paket, dan data klien.
 
 > *"Wujudkan Momen, Ciptakan Kenangan, Percayakan pada Kami."*
 
@@ -9,25 +9,26 @@ Aplikasi mobile resmi **WASANA Wedding Organizer** untuk membantu calon penganti
 ## Ringkasan Fitur MVP
 
 ### Calon Pengantin (`customer`)
-- Melihat profil usaha, paket layanan (Aruna, Maheswara, Paramita), dan galeri WASANA.
-- Registrasi akun dan login aman dengan token.
-- Membuat booking acara dan menerima kode booking unik.
-- Memantau daftar dan status booking milik sendiri.
-- Menghubungi admin WASANA melalui tombol WhatsApp (`0858 6975 7356`).
+- Melihat profil usaha, paket layanan (`Aruna`, `Maheswara`, `Paramita`), dan galeri WASANA.
+- Registrasi akun dan login aman berbasis token Sanctum (`FlutterSecureStorage`).
+- Membuat booking acara dengan pencegahan duplikasi (`Idempotency-Key` UUID v4), snapshot paket/harga, dan kode booking unik `WSN-...`.
+- Memantau daftar dan timeline riwayat status booking milik sendiri serta mengelola profil/password.
+- Menghubungi admin WASANA melalui tombol WhatsApp manual (`0858 6975 7356`).
 
 ### Admin (`admin`)
-- Melihat ringkasan dashboard.
-- Mengelola, mencari, memfilter, dan memperbarui status booking beserta log riwayat dan pengecekan konflik tanggal.
-- Mengelola paket layanan dan fasilitas.
-- Melihat daftar dan riwayat booking klien.
+- Melihat ringkasan dashboard real-time (11 statistik agregasi MySQL).
+- Mengelola, mencari, memfilter, dan memperbarui status booking dengan pencatatan log status dan proteksi konflik tanggal (`HTTP 409`).
+- Mengelola paket layanan, urutan fasilitas, arsip aman, serta unggah gambar paket (`JPEG`/`PNG`/`WebP`, maks `5 MB`).
+- Melihat daftar dan riwayat booking klien (read-only) serta mengelola profil admin.
 
 ---
 
 ## Teknologi
 
-- **Mobile:** Flutter (`3.50.4`), Dart (`3.14.4`), Material 3, Riverpod, GoRouter, Dio, Flutter Secure Storage
-- **Backend:** Laravel (`v13.x`), PHP (`8.3.30`), Laravel Sanctum (pada fase autentikasi)
-- **Database:** MySQL (`8.0.30`)
+- **Mobile:** Flutter (`3.50.4`), Dart (`3.14.4`), Material 3, Riverpod (`3.5.0`), GoRouter (`18.2.1`), Dio (`5.12.0`), Flutter Secure Storage (`11.2.0`), `image_picker`, `url_launcher`, `intl`
+- **Backend:** Laravel (`v13.49.0`), PHP (`8.3`), Laravel Sanctum (`v4.5.0`)
+- **Database:** MySQL / MariaDB (`8.0.30` lokal)
+- **Production API:** `https://api.wasana.web.id/api/v1` (AnymHost Laravel Hosting)
 - **Zona Waktu Bisnis:** `Asia/Jakarta`
 
 ---
@@ -36,65 +37,43 @@ Aplikasi mobile resmi **WASANA Wedding Organizer** untuk membantu calon penganti
 
 ```text
 wasana app/
-├── AGENTS.md           # Panduan utama arsitektur & implementasi bertahap
-├── README.md           # Ringkasan & panduan setup cepat
-├── .gitignore          # Aturan ignore Flutter, Laravel, .env, dan signing key
-├── docs/               # Dokumentasi teknis & pelacakan progres fase
-├── backend/            # Laravel REST API (/api/v1)
+├── AGENTS.md           # Panduan utama arsitektur, aturan bisnis, & fase MVP
+├── README.md           # Ringkasan & panduan cepat
+├── .gitignore          # Aturan ignore .env, keystore, APK/AAB/IPA, & backup SQL
+├── docs/               # Dokumentasi lengkap, QA, build, handover, & roadmap
+├── backend/            # Laravel 13 REST API (/api/v1)
 └── mobile/             # Flutter Mobile Application (Android & iOS)
 ```
 
 ---
 
-## Prasyarat
+## Setup Ringkas
 
-- PHP `8.3+` (dengan ekstensi `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `fileinfo`, `curl`, `zip`, `intl`)
-- Composer `2.x`
-- MySQL `8.0+` (misalnya melalui Laragon pada Windows)
-- Flutter SDK `3.50+` & Dart `3.14+`
-- Android SDK (`36.0.0`) untuk build/pengujian Android
-- macOS + Xcode + CocoaPods untuk build iOS (lihat [docs/build-ios.md](docs/build-ios.md) pada fase build)
+### Backend (Lokal)
+```bash
+cd backend
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan storage:link
+php artisan migrate
+php artisan db:seed
+php artisan wasana:create-admin
+php artisan serve --host=0.0.0.0 --port=8000
+```
 
----
+### Mobile (Flutter)
+```bash
+cd mobile
+flutter pub get
 
-## Setup Backend (Lokal)
+# Jalankan di Android Emulator (API lokal)
+flutter run
 
-1. Pastikan MySQL aktif dan buat database `wasana` (serta `wasana_test` untuk pengujian):
-   ```sql
-   CREATE DATABASE IF NOT EXISTS wasana CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   CREATE DATABASE IF NOT EXISTS wasana_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   ```
-2. Masuk ke folder `backend/`, salin `.env.example` menjadi `.env`, dan atur credential database lokal:
-   ```bash
-   cd backend
-   composer install
-   cp .env.example .env
-   php artisan key:generate
-   ```
-3. Jalankan server API lokal:
-   ```bash
-   php artisan serve --host=0.0.0.0 --port=8000
-   ```
-4. Cek endpoint health API:
-   `GET http://127.0.0.1:8000/api/v1/health`
-
----
-
-## Setup Mobile (Flutter)
-
-1. Masuk ke folder `mobile/` dan ambil dependency:
-   ```bash
-   cd mobile
-   flutter pub get
-   ```
-2. Jalankan aplikasi dengan konfigurasi environment:
-   ```bash
-   # Android Emulator (default dev mengarah ke 10.0.2.2:8000/api/v1)
-   flutter run
-
-   # Perangkat fisik di jaringan lokal yang sama
-   flutter run --dart-define=API_BASE_URL=http://<IP-LAN-KOMPUTER>:8000/api/v1
-   ```
+# Build Android Release menuju production API
+flutter build apk --release --dart-define=APP_ENV=production --dart-define=API_BASE_URL=https://api.wasana.web.id
+flutter build appbundle --release --dart-define=APP_ENV=production --dart-define=API_BASE_URL=https://api.wasana.web.id
+```
 
 ---
 
@@ -103,6 +82,7 @@ wasana app/
 ### Backend
 ```bash
 cd backend
+php vendor/bin/pint --test
 php artisan route:list --path=api
 php artisan test
 ```
@@ -110,21 +90,17 @@ php artisan test
 ### Mobile
 ```bash
 cd mobile
-dart format --output=none --set-exit-if-changed .
-flutter analyze
-flutter test
+dart format --output=none --set-exit-if-changed lib test integration_test
+flutter analyze --no-pub
+flutter test --no-pub
 ```
 
 ---
 
-## Dokumentasi Detail
+## Dokumentasi Lengkap
 
-- [AGENTS.md](AGENTS.md) — Spesifikasi arsitektur, kontrak API, aturan bisnis, dan fase MVP
-- [docs/environment-audit.md](docs/environment-audit.md) — Audit environment lokal
-- [docs/development.md](docs/development.md) — Panduan setup lokal, konfigurasi, dan technical plan
-- [docs/database.md](docs/database.md) — Desain database, ERD, relasi, dan aturan snapshot
-- [docs/api.md](docs/api.md) — Kontrak REST API `/api/v1`
-- [docs/booking-workflow.md](docs/booking-workflow.md) — Alur booking, idempotency, transisi status, dan penguncian double booking
-- [docs/authentication.md](docs/authentication.md) — Arsitektur Laravel Sanctum, token lifecycle, dan role guard
-- [docs/security.md](docs/security.md) — Kontrol keamanan backend
-- [docs/progress.md](docs/progress.md) — Status progres fase implementasi
+- **Panduan Utama & Serah Terima:** [AGENTS.md](AGENTS.md) · [docs/handover.md](docs/handover.md) · [docs/progress.md](docs/progress.md) · [docs/distribution-roadmap.md](docs/distribution-roadmap.md)
+- **Arsitektur, Database, & API:** [docs/architecture.md](docs/architecture.md) · [docs/database.md](docs/database.md) · [docs/api.md](docs/api.md) · [docs/authentication.md](docs/authentication.md) · [docs/booking-workflow.md](docs/booking-workflow.md)
+- **Pengembangan & Pengujian:** [docs/environment-audit.md](docs/environment-audit.md) · [docs/development.md](docs/development.md) · [docs/testing.md](docs/testing.md) · [docs/security.md](docs/security.md) · [docs/security-review.md](docs/security-review.md) · [docs/performance-review.md](docs/performance-review.md)
+- **Deployment & Build:** [docs/deployment.md](docs/deployment.md) · [docs/anymhost-setup.md](docs/anymhost-setup.md) · [docs/anymhost-deployment.md](docs/anymhost-deployment.md) · [docs/build-android.md](docs/build-android.md) · [docs/build-ios.md](docs/build-ios.md) · [docs/branding-and-splash.md](docs/branding-and-splash.md)
+- **Detail Arsitektur Mobile:** [docs/mobile-architecture.md](docs/mobile-architecture.md) · [docs/mobile-design-system.md](docs/mobile-design-system.md) · [docs/mobile-navigation.md](docs/mobile-navigation.md) · [docs/mobile-customer.md](docs/mobile-customer.md) · [docs/mobile-admin.md](docs/mobile-admin.md)

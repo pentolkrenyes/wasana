@@ -4,9 +4,9 @@ Terakhir diperbarui: `2026-12-30` (`Asia/Jakarta`)
 
 ## Fase Aktif
 
-- **PHASE 14.5 — Official Branding, App Icon & Animated Splash Screen** -> **`done`**
-- Aset master resmi `mobile/assets/branding/wasana_icon_rounded.webp` (`1024x1024` lossless RGBA WebP) & foreground `wasana_logo_foreground.png` terpasang konsisten untuk Android launcher + adaptive icon, iOS AppIcon (15 PNG RGB opaque penuh `#F9F4EA`), native splash Android (termasuk API 31+ `values-v31/styles.xml`) & iOS (`LaunchScreen.storyboard`), serta animated `SplashScreen` `#F9F4EA` + 3 loading dots `#4B2E1E`/`#C9A45C`; lulus `flutter analyze`, `67/67 flutter test`, Debug/Release APK + Signed AAB, dan instalasi aktif di Xiaomi `2312FPCA6G`.
-- **PHASE 14 — iOS Build dan App Store Preparation** tetap berstatus **`in_progress` (`Partially Completed` — Build & Signing `Blocked`)** sampai tersedia host macOS Sequoia 15.6+ & Xcode 26+ serta Apple Developer Account.
+- **PHASE 15 — Final Review, Handover, dan Definition of Done** -> **`done`** (Overall MVP Status: **`Partially Completed`** — Android & Backend Production Ready; build/signing iOS pada PHASE 14 masih `Partially Completed` / `Blocked` sampai tersedia host macOS Sequoia 15.6+ & Xcode 26+, Apple Developer Account, serta iPhone uji).
+- Seluruh audit menyeluruh (Customer, Admin, Backend Laravel 13, Database, Security, Android Release Artifacts, UI/UX), verifikasi test final (`pint` passed, `51/51` PHPUnit `585` assertions PASS, `dart format` `124 files` clean, `flutter analyze` `No issues found!`, `67/67` Flutter tests PASS, live `https://api.wasana.web.id` `200 OK`), serta dokumentasi lengkap ([architecture.md](architecture.md), [handover.md](handover.md), [distribution-roadmap.md](distribution-roadmap.md), [README.md](../README.md)) selesai disusun.
+- **Fase Berikutnya:** **PHASE 16 — Public Distribution, App Store Release, dan Automatic Update Strategy** (`pending approval` pemilik proyek).
 
 ## Status Seluruh Fase
 
@@ -28,7 +28,8 @@ Terakhir diperbarui: `2026-12-30` (`Asia/Jakarta`)
 | PHASE 13 | Android Build, Signing, dan Release Candidate | `done` | Backup `wasana_prod_post_admin_20261230_010612.sql.gz` diamankan ke luar repo; `AppConfig` menormalisasi `https://api.wasana.web.id` tanpa duplikasi `/api/v1`; perbaikan tombol kembali Android 16 (`PopScope`, `ShellBackNavigationScope`, `context.push` auth) lulus `flutter analyze`, `63/63 flutter test`, & live `integration_test/back_navigation_e2e_test.dart` pada Xiaomi `2312FPCA6G`; Signed Release APK (`56.898.350` bytes, `apksigner` SHA-256 valid) terpasang pada Xiaomi `2312FPCA6G` dan lulus uji akhir langsung (back navigation, customer login, customer packages, admin login, admin dashboard: OK); Signed AAB (`55.472.304` bytes, `jarsigner` valid) terverifikasi |
 | PHASE 14 | iOS Build dan App Store Preparation | `in_progress` | **Partially Completed (`Blocked` pada Build/Signing):** Audit `mobile/ios/` (SPM `FlutterGeneratedPluginSwiftPackage`, `com.wasana.wasanaMobile`, `WASANA`, iOS `15.0`), penambahan `ITSAppUsesNonExemptEncryption=false` di `Info.plist`, audit permission (`NSPhotoLibraryUsageDescription` saja, WhatsApp via `https://wa.me`), `*.ipa`/`*.xcarchive/` di `.gitignore`, `flutter analyze` + `63/63 flutter test` PASS, & [build-ios.md](build-ios.md) lengkap + checklist App Store Connect; **build Simulator/Archive/IPA & uji iPhone diblokir ketiadaan macOS Sequoia 15.6+/Xcode 26+, Apple Developer Account, serta ketidakkompatibelan resmi MacBook Pro 2015 (maks Monterey)** |
 | PHASE 14.5 | Official Branding, App Icon & Animated Splash | `done` | Implementasi logo resmi [wasana_icon_rounded.webp](../mobile/assets/branding/wasana_icon_rounded.webp) & `wasana_logo_foreground.png`; Android launcher + adaptive icon (`0.42` safe-zone); iOS AppIcon 15 PNG RGB opaque (`#F9F4EA`) + LaunchScreen `#F9F4EA`; native splash Android API <31 & 31+ (`values-v31/styles.xml`); animated `SplashScreen` (`FadeTransition` + `ScaleTransition` + 3 dots `#4B2E1E`/`#C9A45C`) tanpa tagline *Wedding Organizer*; hardening startup session; `flutter analyze` (`No issues found`), **67/67 flutter test PASS**, Debug APK (`208.3 MB`), Signed Release APK (`56.1 MB`, terpasang & berjalan di Xiaomi `2312FPCA6G`), Signed Release AAB (`54.7 MB`), & [branding-and-splash.md](branding-and-splash.md) |
-| PHASE 15 | Final Review, Handover, dan Definition of Done | `pending` | — |
+| PHASE 15 | Final Review, Handover, dan Definition of Done | `done` | Audit menyeluruh Customer/Admin/Backend/DB/Security/Artifacts/UI; Pint `passed` + `51/51` PHPUnit (`585` assertions) PASS; `dart format` (`124 files`) + `flutter analyze` (`No issues found!`) + **67/67 Flutter test PASS**; `aapt2`/`apksigner`/`jarsigner` APK (`58.793.372` bytes) & AAB (`57.340.134` bytes) valid; probe live `https://api.wasana.web.id` (`health`, `settings`, `packages`) `200 OK`; [architecture.md](architecture.md), [handover.md](handover.md), [distribution-roadmap.md](distribution-roadmap.md), & pembaruan [README.md](../README.md) selesai; **overall MVP dicatat `Partially Completed` secara jujur karena build/uji iOS PHASE 14 masih `Blocked`** |
+| PHASE 16 | Public Distribution, App Store Release, & Update Strategy | `pending` | Roadmap didokumentasikan pada [distribution-roadmap.md](distribution-roadmap.md); menunggu persetujuan pemilik proyek untuk implementasi & publikasi |
 
 ## Perubahan Utama (PHASE 8)
 
@@ -172,7 +173,23 @@ Terakhir diperbarui: `2026-12-30` (`Asia/Jakarta`)
   - Debug APK (`208.339.442` bytes), Signed Release APK (`58.793.372` bytes, `apksigner` SHA-256 valid), dan Signed Release AAB (`57.340.134` bytes, `jarsigner -verify` valid) berhasil dibangun; Signed Release APK terpasang & berjalan di Xiaomi `2312FPCA6G` (`Success`, `MainActivity` aktif).
   - Dokumentasi lengkap tersedia di [branding-and-splash.md](branding-and-splash.md).
 
+## Perubahan Utama & Verifikasi Akhir (PHASE 15 — `done`)
+
+- **Audit Menyeluruh Sistem, Fitur, & Keamanan:**
+  - Mengaudit fitur **Customer** (`20` komponen: Welcome, Register, Login, Logout, Beranda, Paket, Detail Paket, Galeri, Profil, Edit Profil, Ubah Password, Booking Form, Summary, Success, Riwayat Booking, Detail Booking, WhatsApp deep link, Loading/Empty/Error/Success states) serta fitur **Admin** (Login, Dashboard 11 KPI, Booking list/filter/search/detail/status/409, Klien read-only, Paket CRUD/upload/arsip, Profil/Logout; galeri & `app_settings` dikelola seeder/DB sesuai batasan MVP).
+  - Mengaudit backend Laravel 13 (`29` API routes pada `/api/v1`, `BookingService` SHA-256 idempotency + snapshot + 3-layer double booking lock, `EnsureUserHasRole`, rate limit, `PublicMediaUrl`, sanitasi error `APP_DEBUG=false`, `config/cors.php`, `config/sanctum.php`) dan memverifikasi live HTTPS API `https://api.wasana.web.id/api/v1/health`, `/settings`, dan `/packages` (`200 OK`, `Asia/Jakarta`).
+  - Memverifikasi artefak Android via `aapt2` & `apksigner` / `jarsigner`: `com.wasana.wasana_mobile`, `versionCode=1`, `versionName=1.0.0`, `minSdk=24`, `targetSdk=36`, label `WASANA`, permission minimal `INTERNET`, bebas `debuggable`/`usesCleartextTraffic` di rilis, Debug APK `208.339.442` bytes, Release APK `58.793.372` bytes, Release AAB `57.340.134` bytes.
+- **Verifikasi Final Suite Pengujian:**
+  - Backend Laravel Pint (`php vendor/bin/pint --test`): **`passed`**
+  - Backend PHPUnit (`php artisan test`): **`51/51 PASS`** (`585` assertions, `62.67s`, SQLite `:memory:`)
+  - Flutter Formatter (`dart format --output=none --set-exit-if-changed lib test integration_test`): **`124 files (0 changed)`**
+  - Flutter Analyze (`flutter analyze --no-pub`): **`No issues found!`** (`26.1s`)
+  - Flutter Test (`flutter test --no-pub`): **`67/67 PASS`**
+- **Dokumentasi Serah Terima & Distribusi:**
+  - Menambahkan [architecture.md](architecture.md), [handover.md](handover.md) (20 bagian serah terima operasional), dan [distribution-roadmap.md](distribution-roadmap.md) (rencana Google Play Store AAB, Direct APK download, sistem update versi/in-app update, iOS TestFlight/App Store, & klarifikasi `.exe` Windows Desktop).
+  - Memperbarui [README.md](../README.md) dan [progress.md](progress.md).
+
 ## Langkah Berikutnya
 
-1. Putuskan alternatif build iOS (`Mac` kompatibel **macOS Sequoia 15.6+ / Xcode 26+** atau layanan macOS CI/cloud build yang disetujui), siapkan **Apple Developer Account** dan URL **Privacy Policy & Support** resmi.
-2. Setelah build Simulator/Archive/IPA iOS & pengujian iPhone selesai untuk menutup **PHASE 14**, lanjutkan ke **PHASE 15 — Final Review, Handover, dan Definition of Done**.
+1. Tinjau rencana distribusi pada [distribution-roadmap.md](distribution-roadmap.md) dan berikan persetujuan pemilik proyek sebelum memulai **PHASE 16 — Public Distribution, App Store Release, dan Automatic Update Strategy**.
+2. Untuk menuntaskan sisi iOS (**PHASE 14**), siapkan host Mac yang mendukung **macOS Sequoia 15.6+ & Xcode 26+** (atau layanan macOS CI yang disetujui) serta **Apple Developer Account**.
