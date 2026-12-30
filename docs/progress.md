@@ -1,12 +1,11 @@
 # Progress Proyek — WASANA Mobile
 
-Terakhir diperbarui: `2026-12-29` (`Asia/Jakarta`)
+Terakhir diperbarui: `2026-12-30` (`Asia/Jakarta`)
 
 ## Fase Aktif
 
-- **PHASE 12 — Deployment Backend Laravel ke AnymHost (`https://api.wasana.web.id`)** -> **IN PROGRESS (STAGE A — Preflight Audit Selesai)**
-- Target deployment: **AnymHost Laravel Hosting (Paket Competent, cPanel, MySQL, LiteSpeed Enterprise)** — rencana Supabase/Render dibatalkan.
-- Belum ada file yang diunggah ke server produksi; menunggu sesi verifikasi SSH/cPanel untuk **Stage B**.
+- **PHASE 13 — Android Build, Signing, dan Release Candidate** -> **IN PROGRESS (`Partially Completed`)**
+- Debug APK, Signed Release APK, & Signed Release AAB untuk `https://api.wasana.web.id` sudah selesai dibangun & diverifikasi tanda tangan/permission-nya; menunggu pemasangan & pengujian interaktif pada perangkat Android fisik `2312FPCA6G` (`INSTALL_FAILED_USER_RESTRICTED` saat layar perangkat `Dozing`).
 
 ## Status Seluruh Fase
 
@@ -24,8 +23,8 @@ Terakhir diperbarui: `2026-12-29` (`Asia/Jakarta`)
 | PHASE 9 | Flutter Admin Application | `done` | Dashboard 11 KPI real-time, Booking search/filter/status + dialog `409`, Package CRUD + reorder fasilitas + upload `<= 5 MB` + arsip aman, Klien read-only, Profil Admin, 56/56 Flutter tests + analyze + format + debug APK lulus (checkpoint `c2006e1`, tag `phase-9-complete`) |
 | PHASE 10 | Integrasi End-to-End dan Quality Assurance | `done` | Live E2E di perangkat Android fisik `2312FPCA6G` <-> Laravel (`:8010`) <-> MySQL `wasana_test` lulus Skenario A–E; 3 bug integrasi diperbaiki; 44/44 backend SQLite & MySQL + Pint + 58/58 Flutter test + analyze + debug APK lulus |
 | PHASE 11 | Security, Performance, dan Production Readiness | `done` | Hardening CORS (`CORS_ALLOWED_ORIGINS`), Sanctum expiration (`SANCTUM_TOKEN_EXPIRATION` menit), `LOG_DAILY_DAYS=30`, exception `APP_DEBUG=false`, anti path traversal upload/image, validasi HTTPS production Flutter, backup-restore MySQL terisolasi, benchmark lokal bebas N+1, 51/51 backend (SQLite & MySQL) + Pint + 58/58 Flutter test + analyze + debug APK lulus |
-| PHASE 12 | Deployment Backend | `in_progress` | **Stage A (Preflight Audit) selesai:** kompatibilitas PHP `^8.3`, 79 paket `composer.lock`, `.htaccess`, `BookingService` MySQL `GET_LOCK`, seeders, storage, & DNS `163.223.227.5` / HTTPS `200 OK` teraudit. Menunggu SSH/cPanel **Stage B** (`php -v`, `php -m`, upload limits, MySQL prod DB, Document Root keluar `public_html`, Force HTTPS Redirect) |
-| PHASE 13 | Android Build, Signing, dan Release Candidate | `pending` | — |
+| PHASE 12 | Deployment Backend | `done` | Laravel API production aktif HTTPS di `https://api.wasana.web.id` (`https://api.wasana.web.id/api/v1/health` membalas `200 OK`, PHP `8.3.38`), DB production terhubung, auth/booking/idempotency/status update/logout terverifikasi |
+| PHASE 13 | Android Build, Signing, dan Release Candidate | `in_progress` | **Partially Completed:** Backup `wasana_prod_post_admin_20261230_010612.sql.gz` diamankan ke luar repo; `AppConfig` menormalisasi `https://api.wasana.web.id` tanpa duplikasi `/api/v1`; `flutter analyze` & `58/58 flutter test` lulus; Debug APK (`208.3 MB`), Signed Release APK (`54.2 MB`, `apksigner` SHA-256 valid), & Signed AAB (`52.8 MB`, `jarsigner` valid) selesai; **install ke perangkat fisik `2312FPCA6G` tertahan `INSTALL_FAILED_USER_RESTRICTED` karena layar perangkat `Dozing`** |
 | PHASE 14 | iOS Build dan App Store Preparation | `pending` | Terbatas pada Windows (butuh macOS/Xcode untuk build) |
 | PHASE 15 | Final Review, Handover, dan Definition of Done | `pending` | — |
 
@@ -119,8 +118,25 @@ Terakhir diperbarui: `2026-12-29` (`Asia/Jakarta`)
 - **Dokumentasi PHASE 11:**
   - Membuat [security-review.md](security-review.md), [performance-review.md](performance-review.md), [deployment.md](deployment.md), serta memperbarui [security.md](security.md) dan [progress.md](progress.md).
 
-## Langkah Berikutnya (PHASE 12 — Stage B)
+## Perubahan Utama & Status (PHASE 13 — Partially Completed)
 
-1. Verifikasi **SSH & PHP CLI** di server AnymHost (`Kisaki Client` / `163.223.227.3` atau `api.wasana.web.id`): `php -v` (`>= 8.3`), `php -m`, `which composer`, dan batas PHP Selector (`upload_max_filesize >= 8M`, `post_max_size >= 16M`, `memory_limit >= 128M`).
-2. Buat database & user MySQL production melalui cPanel, arahkan Document Root `api.wasana.web.id` keluar `public_html` (`.../backend/public`), serta aktifkan **Force HTTPS Redirect** pada `api.wasana.web.id`.
-3. Lanjutkan **Stage C** (deploy Laravel, `.env` server, `migrate --force`, seeder aman, `wasana:create-admin`) lalu **Stage D** (live production tests A–G).
+- **Keamanan Repository & Backup Database Production:**
+  - Memindahkan file sensitif `wasana_prod_post_admin_20261230_010612.sql.gz` (`4.019` bytes) ke penyimpanan privat di luar repository (`C:\Users\USER\Documents\Alam\Kuliah\wasana-private-backups\wasana_prod_post_admin_20261230_010612.sql.gz`) dengan verifikasi SHA-256 identik serta menambahkan `*.sql` & `*.sql.gz` pada [.gitignore](../.gitignore).
+- **Konfigurasi Production API & Android Release Signing:**
+  - Memperbarui [app_config.dart](../mobile/lib/core/config/app_config.dart) agar normalisasi `--dart-define=API_BASE_URL` mendukung `https://api.wasana.web.id` maupun `https://api.wasana.web.id/api/v1` menjadi `https://api.wasana.web.id/api/v1` tanpa duplikasi, serta menegakkan `https://` pada mode `production` maupun `--release` (`kReleaseMode`), ditambah unit tests di [app_config_and_network_test.dart](../mobile/test/core/config/app_config_and_network_test.dart).
+  - Mengonfigurasi release signing eksternal (`mobile/android/key.properties` / `WASANA_KEYSTORE_*`) pada [build.gradle.kts](../mobile/android/app/build.gradle.kts) yang menolak build release tanpa signing key valid; memperkuat [mobile/.gitignore](../mobile/.gitignore) (`key.properties`, `*.jks`, `*.keystore`).
+  - Membuat keystore PKCS12 RSA-2048 (`wasana_upload`, SHA-256 `18:68:EA:75:D7:EF:02:1B:55:97:FB:E3:2B:35:A8:08:9A:6E:33:0B:A3:2A:28:10:DE:68:1F:2F:76:08:91:75`) beserta backup di luar repository (`C:\Users\USER\Documents\Alam\Kuliah\wasana-signing\` & `C:\Users\USER\Documents\Alam\Kuliah\wasana-private-backups\android-signing\`).
+- **Pengujian, Build Artifact, & Pengujian Perangkat:**
+  - `dart format lib test integration_test`: `119 files (0 changed)`; `flutter analyze`: `No issues found!`; `flutter test`: **`58/58 passed`**.
+  - `flutter build apk --debug --dart-define=API_BASE_URL=https://api.wasana.web.id` -> `mobile/build/app/outputs/flutter-apk/app-debug.apk` (`208.337.828` bytes, exit `0`).
+  - `flutter build apk --release --dart-define=APP_ENV=production --dart-define=API_BASE_URL=https://api.wasana.web.id` -> `mobile/build/app/outputs/flutter-apk/app-release.apk` (`56.881.966` bytes / `54.2 MB`, exit `0`, terverifikasi `apksigner` v2 scheme & permission release minimal hanya `INTERNET` tanpa debuggable/cleartext).
+  - `flutter build appbundle --release --dart-define=APP_ENV=production --dart-define=API_BASE_URL=https://api.wasana.web.id` -> `mobile/build/app/outputs/bundle/release/app-release.aab` (`55.414.321` bytes / `52.8 MB`, exit `0`, terverifikasi `jarsigner -verify`).
+  - Pemasangan `app-release.apk` ke perangkat Android fisik `2312FPCA6G` (`qsvobutg4xwomjrk`) gagal dengan `INSTALL_FAILED_USER_RESTRICTED: Install canceled by user` karena layar perangkat dalam status `Dozing` (terkunci) sehingga konfirmasi USB install di HP belum dapat ditekan; uji interaktif Customer/Admin/Booking/Status/WhatsApp pada APK release belum dijalankan dan belum diizinkan membuat data percobaan ke DB production tanpa persetujuan/akun uji khusus.
+- **Dokumentasi:**
+  - Membuat [build-android.md](build-android.md) dan memperbarui [progress.md](progress.md).
+
+## Langkah Berikutnya (Menuntaskan PHASE 13 -> PHASE 14)
+
+1. Buka kunci layar perangkat Android `2312FPCA6G` (`qsvobutg4xwomjrk`), pastikan **Install via USB** aktif di Developer Options, lalu pasang `mobile/build/app/outputs/flutter-apk/app-release.apk` dan setujui prompt instalasi di layar HP.
+2. Lakukan uji alur Customer & Admin (login, paket, detail, galeri, WhatsApp deep link, serta booking/status update hanya bila menggunakan akun/jadwal uji yang diizinkan pada production).
+3. Setelah uji perangkat fisik selesai, lanjutkan ke **PHASE 14 — iOS Build dan App Store Preparation** (persiapan konfigurasi source/dokumentasi iOS pada Windows; kompilasi IPA/Archive membutuhkan macOS/Xcode).

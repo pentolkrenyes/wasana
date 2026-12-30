@@ -32,6 +32,8 @@ android/key.properties
 mobile/android/key.properties
 mobile/android/app/upload-keystore.jks
 **/secrets/
+*.sql
+*.sql.gz
 
 # Laravel Backend
 backend/vendor/

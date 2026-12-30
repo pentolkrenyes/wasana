@@ -54,6 +54,24 @@ void main() {
       expect(
         AppConfig.resolveBaseUrl(
           env: AppEnvironment.production,
+          definedApiBaseUrl: 'https://api.wasana.web.id',
+          platform: TargetPlatform.android,
+          isWeb: false,
+        ),
+        'https://api.wasana.web.id/api/v1',
+      );
+      expect(
+        AppConfig.resolveBaseUrl(
+          env: AppEnvironment.production,
+          definedApiBaseUrl: 'https://api.wasana.web.id/',
+          platform: TargetPlatform.android,
+          isWeb: false,
+        ),
+        'https://api.wasana.web.id/api/v1',
+      );
+      expect(
+        AppConfig.resolveBaseUrl(
+          env: AppEnvironment.production,
           definedApiBaseUrl: 'https://api.wasana.id/api/v1/',
           platform: TargetPlatform.android,
           isWeb: false,
@@ -77,6 +95,36 @@ void main() {
           isWeb: false,
         ),
         throwsStateError,
+      );
+      expect(
+        () => AppConfig.resolveBaseUrl(
+          env: AppEnvironment.development,
+          definedApiBaseUrl: '',
+          platform: TargetPlatform.android,
+          isWeb: false,
+          isRelease: true,
+        ),
+        throwsStateError,
+      );
+      expect(
+        () => AppConfig.resolveBaseUrl(
+          env: AppEnvironment.development,
+          definedApiBaseUrl: 'http://api.wasana.web.id',
+          platform: TargetPlatform.android,
+          isWeb: false,
+          isRelease: true,
+        ),
+        throwsStateError,
+      );
+      expect(
+        AppConfig.resolveBaseUrl(
+          env: AppEnvironment.development,
+          definedApiBaseUrl: 'https://api.wasana.web.id',
+          platform: TargetPlatform.android,
+          isWeb: false,
+          isRelease: true,
+        ),
+        'https://api.wasana.web.id/api/v1',
       );
     });
   });
