@@ -114,30 +114,28 @@ class CustomerShell extends ConsumerWidget {
 
             return Scaffold(
               body: navigationShell,
-              bottomNavigationBar: SafeArea(
-                top: false,
-                child: DecoratedBox(
-                  decoration: const BoxDecoration(
-                    border: Border(
-                      top: BorderSide(color: WasanaColors.borderSubtle),
-                    ),
+              bottomNavigationBar: DecoratedBox(
+                decoration: const BoxDecoration(
+                  color: WasanaColors.whiteSurface,
+                  border: Border(
+                    top: BorderSide(color: WasanaColors.borderSubtle),
                   ),
-                  child: NavigationBar(
-                    selectedIndex: navigationShell.currentIndex,
-                    onDestinationSelected: _onSelectIndex,
-                    destinations: _destinations
-                        .map(
-                          (item) => NavigationDestination(
-                            icon: Icon(item.icon),
-                            selectedIcon: Icon(
-                              item.selectedIcon,
-                              color: WasanaColors.champagneGold,
-                            ),
-                            label: item.label,
+                ),
+                child: NavigationBar(
+                  selectedIndex: navigationShell.currentIndex,
+                  onDestinationSelected: _onSelectIndex,
+                  destinations: _destinations
+                      .map(
+                        (item) => NavigationDestination(
+                          icon: Icon(item.icon),
+                          selectedIcon: Icon(
+                            item.selectedIcon,
+                            color: WasanaColors.champagneGold,
                           ),
-                        )
-                        .toList(growable: false),
-                  ),
+                          label: item.label,
+                        ),
+                      )
+                      .toList(growable: false),
                 ),
               ),
             );

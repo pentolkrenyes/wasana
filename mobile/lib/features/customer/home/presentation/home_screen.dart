@@ -111,6 +111,13 @@ class CustomerHomeScreen extends ConsumerWidget {
               isAuthenticated: authState.isAuthenticated,
               onConsultWhatsApp: () =>
                   _openWhatsApp(context, ref, data.settings.whatsappNumber),
+              onBookPackage: (packageId) {
+                if (!authState.isAuthenticated) {
+                  context.push(AppRoutes.login);
+                  return;
+                }
+                context.push(AppRoutes.bookingCreatePath(packageId: packageId));
+              },
             ),
           ),
         ),
@@ -124,6 +131,7 @@ class _HomeContentBody extends StatelessWidget {
     required this.data,
     required this.isAuthenticated,
     required this.onConsultWhatsApp,
+    required this.onBookPackage,
     this.customerName,
   });
 
@@ -131,6 +139,7 @@ class _HomeContentBody extends StatelessWidget {
   final String? customerName;
   final bool isAuthenticated;
   final VoidCallback onConsultWhatsApp;
+  final void Function(int packageId) onBookPackage;
 
   @override
   Widget build(BuildContext context) {
@@ -194,12 +203,15 @@ class _HomeContentBody extends StatelessWidget {
                     .map(
                       (pkg) => Padding(
                         padding: const EdgeInsets.only(
-                          bottom: WasanaSpacing.sm,
+                          bottom: WasanaSpacing.md,
                         ),
                         child: PackageCard(
                           packageItem: pkg,
                           onTap: () =>
                               context.push(AppRoutes.packageDetailPath(pkg.id)),
+                          onViewDetail: () =>
+                              context.push(AppRoutes.packageDetailPath(pkg.id)),
+                          onBook: () => onBookPackage(pkg.id),
                         ),
                       ),
                     ),

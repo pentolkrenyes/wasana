@@ -176,6 +176,8 @@ void main() {
 
         var retried = false;
         var confirmed = false;
+        var viewedDetail = false;
+        var booked = false;
 
         await tester.pumpWidget(
           _wrapWithTheme(
@@ -190,9 +192,11 @@ void main() {
                     actionLabel: 'Lihat Semua',
                   ),
                   const SizedBox(height: 8),
-                  const PackageCard(
+                  PackageCard(
                     packageItem: samplePackage,
                     badgeText: 'Populer',
+                    onViewDetail: () => viewedDetail = true,
+                    onBook: () => booked = true,
                   ),
                   const SizedBox(height: 12),
                   const PasswordField(label: 'Password Akun'),
@@ -228,6 +232,42 @@ void main() {
         expect(find.text('Mulai dari Rp1.500.000'), findsOneWidget);
         expect(find.text('+1 fasilitas lainnya'), findsOneWidget);
         expect(find.text('AP'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(PackageCard),
+            matching: find.byType(PackageHeaderPhoto),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(PackageHeaderPhoto),
+            matching: find.byType(ShaderMask),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(PackageCard),
+            matching: find.text('Lihat Detail'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(PackageCard),
+            matching: find.text('Booking'),
+          ),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.text('Lihat Detail'));
+        await tester.pump();
+        expect(viewedDetail, isTrue);
+
+        await tester.tap(find.text('Booking'));
+        await tester.pump();
+        expect(booked, isTrue);
 
         await tester.ensureVisible(find.byTooltip('Tampilkan password'));
         await tester.tap(find.byTooltip('Tampilkan password'));

@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../shared/models/package_model.dart';
@@ -7,6 +9,66 @@ import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 import '../utils/currency_formatter.dart';
 import 'app_card.dart';
+import 'outline_button.dart';
+import 'primary_button.dart';
+
+/// Header foto paket yang mem-blur dan memudarkan tepi bawah ke warna permukaan kartu.
+class PackageHeaderPhoto extends StatelessWidget {
+  const PackageHeaderPhoto({
+    required this.height,
+    required this.surfaceColor,
+    required this.child,
+    this.overlayChildren = const <Widget>[],
+    super.key,
+  });
+
+  final double height;
+  final Color surfaceColor;
+  final Widget child;
+  final List<Widget> overlayChildren;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: height,
+      child: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          child,
+          ShaderMask(
+            shaderCallback: (bounds) => const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              stops: <double>[0.45, 0.72, 1.0],
+              colors: <Color>[Colors.transparent, Colors.white70, Colors.white],
+            ).createShader(bounds),
+            blendMode: BlendMode.dstIn,
+            child: ImageFiltered(
+              imageFilter: ui.ImageFilter.blur(sigmaX: 5.5, sigmaY: 5.5),
+              child: child,
+            ),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const <double>[0.50, 0.74, 0.90, 1.0],
+                colors: <Color>[
+                  surfaceColor.withValues(alpha: 0.0),
+                  surfaceColor.withValues(alpha: 0.34),
+                  surfaceColor.withValues(alpha: 0.84),
+                  surfaceColor,
+                ],
+              ),
+            ),
+          ),
+          ...overlayChildren,
+        ],
+      ),
+    );
+  }
+}
 
 /// Kartu tampilan paket wedding WASANA (Aruna, Maheswara, Paramita, dll.).
 class PackageCard extends StatelessWidget {
@@ -14,12 +76,16 @@ class PackageCard extends StatelessWidget {
     required this.packageItem,
     super.key,
     this.onTap,
+    this.onViewDetail,
+    this.onBook,
     this.badgeText,
     this.maxPreviewFeatures = 3,
   });
 
   final PackageModel packageItem;
   final VoidCallback? onTap;
+  final VoidCallback? onViewDetail;
+  final VoidCallback? onBook;
   final String? badgeText;
   final int maxPreviewFeatures;
 
@@ -27,6 +93,7 @@ class PackageCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final surfaceColor = theme.cardTheme.color ?? theme.colorScheme.surface;
     final previewFeatures = packageItem.features
         .take(maxPreviewFeatures)
         .toList(growable: false);
@@ -35,12 +102,22 @@ class PackageCard extends StatelessWidget {
     return AppCard(
       onTap: onTap,
       padding: EdgeInsets.zero,
+      backgroundColor: surfaceColor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          _PackageMediaHeader(packageItem: packageItem, badgeText: badgeText),
+          _PackageMediaHeader(
+            packageItem: packageItem,
+            surfaceColor: surfaceColor,
+            badgeText: badgeText,
+          ),
           Padding(
-            padding: const EdgeInsets.all(WasanaSpacing.md),
+            padding: const EdgeInsets.fromLTRB(
+              WasanaSpacing.md,
+              WasanaSpacing.sm,
+              WasanaSpacing.md,
+              WasanaSpacing.md,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -157,6 +234,39 @@ class PackageCard extends StatelessWidget {
                       ),
                     ),
                 ],
+                if (onViewDetail != null || onBook != null) ...<Widget>[
+                  const SizedBox(height: WasanaSpacing.md),
+                  Row(
+                    children: <Widget>[
+                      if (onViewDetail != null)
+                        Expanded(
+                          child: OutlineButton(
+                            label: 'Lihat Detail',
+                            height: 44,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: WasanaSpacing.sm,
+                              vertical: WasanaSpacing.xs,
+                            ),
+                            onPressed: onViewDetail,
+                          ),
+                        ),
+                      if (onViewDetail != null && onBook != null)
+                        const SizedBox(width: WasanaSpacing.sm),
+                      if (onBook != null)
+                        Expanded(
+                          child: PrimaryButton(
+                            label: 'Booking',
+                            height: 44,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: WasanaSpacing.sm,
+                              vertical: WasanaSpacing.xs,
+                            ),
+                            onPressed: onBook,
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -167,9 +277,14 @@ class PackageCard extends StatelessWidget {
 }
 
 class _PackageMediaHeader extends StatelessWidget {
-  const _PackageMediaHeader({required this.packageItem, this.badgeText});
+  const _PackageMediaHeader({
+    required this.packageItem,
+    required this.surfaceColor,
+    this.badgeText,
+  });
 
   final PackageModel packageItem;
+  final Color surfaceColor;
   final String? badgeText;
 
   @override
@@ -179,47 +294,46 @@ class _PackageMediaHeader extends StatelessWidget {
         packageItem.imageUrl != null &&
         packageItem.imageUrl!.trim().isNotEmpty;
 
-    return SizedBox(
-      height: 136,
-      child: Stack(
-        fit: StackFit.expand,
-        children: <Widget>[
-          if (hasImage)
-            Image.network(
-              packageItem.imageUrl!,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const _PackagePlaceholderCover(),
-            )
-          else
-            const _PackagePlaceholderCover(),
-          if (badgeText != null && badgeText!.trim().isNotEmpty)
-            Positioned(
-              top: WasanaSpacing.sm,
-              left: WasanaSpacing.sm,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: WasanaSpacing.sm,
-                  vertical: 4,
+    final Widget cover = hasImage
+        ? Image.network(
+            packageItem.imageUrl!,
+            fit: BoxFit.cover,
+            errorBuilder: (_, _, _) => const _PackagePlaceholderCover(),
+          )
+        : const _PackagePlaceholderCover();
+
+    return PackageHeaderPhoto(
+      height: 168,
+      surfaceColor: surfaceColor,
+      overlayChildren: <Widget>[
+        if (badgeText != null && badgeText!.trim().isNotEmpty)
+          Positioned(
+            top: WasanaSpacing.sm,
+            left: WasanaSpacing.sm,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: WasanaSpacing.sm,
+                vertical: 4,
+              ),
+              decoration: BoxDecoration(
+                color: WasanaColors.primaryBlack.withValues(alpha: 0.85),
+                borderRadius: WasanaRadii.badgeRadius,
+                border: Border.all(
+                  color: WasanaColors.champagneGold,
+                  width: 0.8,
                 ),
-                decoration: BoxDecoration(
-                  color: WasanaColors.primaryBlack.withValues(alpha: 0.85),
-                  borderRadius: WasanaRadii.badgeRadius,
-                  border: Border.all(
-                    color: WasanaColors.champagneGold,
-                    width: 0.8,
-                  ),
-                ),
-                child: Text(
-                  badgeText!,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: WasanaColors.champagneGoldLight,
-                    fontWeight: FontWeight.w700,
-                  ),
+              ),
+              child: Text(
+                badgeText!,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: WasanaColors.champagneGoldLight,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
-        ],
-      ),
+          ),
+      ],
+      child: cover,
     );
   }
 }
@@ -233,7 +347,12 @@ class _PackagePlaceholderCover extends StatelessWidget {
       decoration: const BoxDecoration(color: WasanaColors.darkBrown),
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.all(WasanaSpacing.md),
+          padding: const EdgeInsets.fromLTRB(
+            WasanaSpacing.md,
+            WasanaSpacing.md,
+            WasanaSpacing.md,
+            WasanaSpacing.lg,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[

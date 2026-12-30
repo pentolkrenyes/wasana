@@ -136,6 +136,7 @@ class AdminTheme {
         backgroundColor: WasanaColors.adminSurface,
         surfaceTintColor: Colors.transparent,
         indicatorColor: WasanaColors.darkBrown,
+        height: 70,
         elevation: 0,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final isSelected = states.contains(WidgetState.selected);

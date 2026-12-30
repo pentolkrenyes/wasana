@@ -134,6 +134,7 @@ class CustomerTheme {
         backgroundColor: WasanaColors.whiteSurface,
         surfaceTintColor: Colors.transparent,
         indicatorColor: WasanaColors.champagneGoldSoft,
+        height: 70,
         elevation: 0,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final isSelected = states.contains(WidgetState.selected);

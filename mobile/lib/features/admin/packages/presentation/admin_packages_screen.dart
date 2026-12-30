@@ -320,55 +320,53 @@ class _AdminPackageCard extends StatelessWidget {
         packageItem.imageUrl!.trim().isNotEmpty &&
         !packageItem.isPlaceholderImage;
 
+    final surfaceColor = theme.cardTheme.color ?? theme.colorScheme.surface;
+
     return AppCard(
       onTap: onTapDetail,
       padding: EdgeInsets.zero,
+      backgroundColor: surfaceColor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          SizedBox(
-            height: 150,
-            child: Stack(
-              fit: StackFit.expand,
-              children: <Widget>[
-                if (hasImage)
-                  Image.network(
+          PackageHeaderPhoto(
+            height: 156,
+            surfaceColor: surfaceColor,
+            overlayChildren: <Widget>[
+              Positioned(
+                top: WasanaSpacing.sm,
+                left: WasanaSpacing.sm,
+                child: _ActiveStatusChip(isActive: packageItem.isActive),
+              ),
+              if (!hasImage)
+                Positioned(
+                  bottom: WasanaSpacing.sm,
+                  right: WasanaSpacing.sm,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: WasanaSpacing.xs,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: WasanaColors.primaryBlack.withValues(alpha: 0.72),
+                      borderRadius: WasanaRadii.badgeRadius,
+                    ),
+                    child: Text(
+                      'Placeholder',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: WasanaColors.adminTextPrimary,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+            child: hasImage
+                ? Image.network(
                     packageItem.imageUrl!,
                     fit: BoxFit.cover,
                     errorBuilder: (_, _, _) => const _PackageImagePlaceholder(),
                   )
-                else
-                  const _PackageImagePlaceholder(),
-                Positioned(
-                  top: WasanaSpacing.sm,
-                  left: WasanaSpacing.sm,
-                  child: _ActiveStatusChip(isActive: packageItem.isActive),
-                ),
-                if (!hasImage)
-                  Positioned(
-                    bottom: WasanaSpacing.xs,
-                    right: WasanaSpacing.xs,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: WasanaSpacing.xs,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: WasanaColors.primaryBlack.withValues(
-                          alpha: 0.72,
-                        ),
-                        borderRadius: WasanaRadii.badgeRadius,
-                      ),
-                      child: Text(
-                        'Placeholder',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: WasanaColors.adminTextPrimary,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+                : const _PackageImagePlaceholder(),
           ),
           Padding(
             padding: const EdgeInsets.all(WasanaSpacing.md),

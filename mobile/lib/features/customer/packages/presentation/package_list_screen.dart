@@ -93,37 +93,13 @@ class PackageListScreen extends ConsumerWidget {
                       constraints: const BoxConstraints(
                         maxWidth: WasanaSpacing.maxContentWidth,
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          PackageCard(
-                            packageItem: pkg,
-                            onTap: () => context.push(
-                              AppRoutes.packageDetailPath(pkg.id),
-                            ),
-                          ),
-                          const SizedBox(height: WasanaSpacing.xs),
-                          Row(
-                            children: <Widget>[
-                              Expanded(
-                                child: OutlineButton(
-                                  label: 'Lihat Detail',
-                                  onPressed: () => context.push(
-                                    AppRoutes.packageDetailPath(pkg.id),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: WasanaSpacing.sm),
-                              Expanded(
-                                child: PrimaryButton(
-                                  label: 'Booking',
-                                  onPressed: () =>
-                                      _handleBookingAction(context, ref, pkg),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                      child: PackageCard(
+                        packageItem: pkg,
+                        onTap: () =>
+                            context.push(AppRoutes.packageDetailPath(pkg.id)),
+                        onViewDetail: () =>
+                            context.push(AppRoutes.packageDetailPath(pkg.id)),
+                        onBook: () => _handleBookingAction(context, ref, pkg),
                       ),
                     ),
                   );

@@ -14,6 +14,7 @@ class OutlineButton extends StatelessWidget {
     this.isLoading = false,
     this.fullWidth = true,
     this.height = 48,
+    this.padding,
   });
 
   final String label;
@@ -22,6 +23,7 @@ class OutlineButton extends StatelessWidget {
   final bool isLoading;
   final bool fullWidth;
   final double height;
+  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) {
@@ -38,10 +40,12 @@ class OutlineButton extends StatelessWidget {
         foregroundColor: foreground,
         side: const BorderSide(color: WasanaColors.champagneGold, width: 1.2),
         minimumSize: Size(fullWidth ? double.infinity : 0, height),
-        padding: const EdgeInsets.symmetric(
-          horizontal: WasanaSpacing.lg,
-          vertical: WasanaSpacing.sm,
-        ),
+        padding:
+            padding ??
+            const EdgeInsets.symmetric(
+              horizontal: WasanaSpacing.lg,
+              vertical: WasanaSpacing.sm,
+            ),
         shape: RoundedRectangleBorder(borderRadius: WasanaRadii.buttonRadius),
       ),
       child: isLoading

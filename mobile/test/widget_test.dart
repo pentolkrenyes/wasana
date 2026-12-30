@@ -170,6 +170,8 @@ void main() {
     (tester) async {
       tester.view.physicalSize = const Size(320, 640);
       tester.view.devicePixelRatio = 1.0;
+      tester.view.padding = const FakeViewPadding(bottom: 24);
+      tester.view.viewPadding = const FakeViewPadding(bottom: 24);
       addTearDown(tester.view.reset);
 
       final container = ProviderContainer(
@@ -199,6 +201,7 @@ void main() {
       expect(find.text('Paket'), findsOneWidget);
       expect(find.text('Booking Saya'), findsOneWidget);
       expect(find.text('Profil'), findsOneWidget);
+      expect(tester.getBottomLeft(find.byType(NavigationBar)).dy, 640.0);
 
       await tester.tap(find.text('Paket'));
       await tester.pumpAndSettle();
@@ -220,6 +223,8 @@ void main() {
     (tester) async {
       tester.view.physicalSize = const Size(320, 640);
       tester.view.devicePixelRatio = 1.0;
+      tester.view.padding = const FakeViewPadding(bottom: 24);
+      tester.view.viewPadding = const FakeViewPadding(bottom: 24);
       addTearDown(tester.view.reset);
 
       await tester.pumpWidget(
@@ -245,6 +250,7 @@ void main() {
 
       expect(find.text('Halo, Admin WASANA'), findsOneWidget);
       expect(find.byType(NavigationBar), findsOneWidget);
+      expect(tester.getBottomLeft(find.byType(NavigationBar)).dy, 640.0);
 
       await tester.tap(find.text('Booking'));
       await tester.pumpAndSettle();
